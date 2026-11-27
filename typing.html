@@ -291,7 +291,8 @@
       for(let r=1;r<ROUNDS;r++){ let next=shuffle(words); if(next[0]===q[q.length-1]) next.push(next.shift()); q=q.concat(next); }
       return q;
     }
-    const wordSay=w=>playClip('data/word-audio/'+encodeURIComponent(w)+'.mp3',w,'en-US');
+    // "con" is a reserved file name on Windows, so its clip is con_.mp3
+    const wordSay=w=>playClip('data/word-audio/'+encodeURIComponent(w)+(w==='con'?'_':'')+'.mp3',w,'en-US');
     const sentSay=s=>playClip('data/sentence-audio/'+s.id+'.mp3',s.e,'en-US');
     const isTyped=ch=>/[a-z]/i.test(ch)||ch===' ';
     function skipAuto(){ while(index<targetText.length && !isTyped(targetText[index])) index++; }
