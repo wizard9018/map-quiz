@@ -1,4 +1,4 @@
-const CACHE_NAME = "map-quiz-v14";
+const CACHE_NAME = "map-quiz-v16";
 const ASSETS = [
   "./",
   "index.html",
@@ -7,7 +7,7 @@ const ASSETS = [
   "typing.html",
   "trivia.html",
   "book.html",
-  "data/reading/seventh.json",
+  "data/reading/raz.json",
   "data/africa.json",
   "data/americas.json",
   "data/asia.json",
@@ -19,7 +19,7 @@ const ASSETS = [
   "data/de.json",
   "data/label-overrides.json",
   "data/riddles.json",
-  "data/pinyin.json",
+  "data/textbook.json",
   "data/elements.json",
   "data/match.json",
   "data/trivia/geo.json",

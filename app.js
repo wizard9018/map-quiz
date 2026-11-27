@@ -89,7 +89,7 @@ const titleEl = document.querySelector("header h1");
 const DEFAULT_TITLE = titleEl.textContent;
 
 // Which home-page tab a region's card sits under (sections without data-tab are geography).
-const SUBJECTS = { chem: "Chemistry", typing: "Typing", life: "Life Science", phys: "Physics & Space", fr: "Français" };
+const SUBJECTS = { chem: "Chemistry", typing: "Typing", life: "Life Science", phys: "Physics & Space" };
 function subjectOf(region) {
   const section = document.querySelector(`.region-card[data-region="${region}"]`)?.closest(".continent-group");
   return SUBJECTS[section?.dataset.tab] || "Geography";
@@ -396,27 +396,21 @@ function renderSrs() {
 
 // A tab gets a checkmark once everything it asks for today is done: the Daily 10 questions
 // (their state is kept by trivia.html), plus no reviews left and, for Geography, both of
-// today's new units quizzed; for Typing, all three levels (typing.html keeps that state).
+// today's new units quizzed; for Typing, all four levels (typing.html keeps that state).
 function storedToday(key) {
   try { const s = JSON.parse(localStorage.getItem(key)); return s && s.date === todayDateStr() ? s : null; } catch (e) { return null; }
 }
-// Mistakes saved by trivia.html that are due for review today (or overdue).
+// Mistakes saved by trivia.html that are due for review today (or overdue). Chemistry and Physics have no review.
 function wrongDue(tab) {
+  if (tab === "chem" || tab === "phys") return false;
   try { return Object.values(JSON.parse(localStorage.getItem("map-quiz-wrong-" + tab)) || {}).some(r => r.due <= todayDateStr()); } catch (e) { return false; }
 }
 // What is still open on a tab today (empty list = done). Also shown as the tab's tooltip.
-const TRIVIA_SETS = { fr: [["fr", "Daily 10 questions"], ["frlire", "Lecture"]] };
 function tabTodo(tab) {
   if (tab === "typing") return storedToday("map-quiz-typing-day")?.posted ? [] : ["Typing levels"];
-  if (tab === "reading") { // one new book quiz a day; checkmark once today's is taken (or the book is finished)
-    let done = {};
-    try { done = JSON.parse(localStorage.getItem("map-quiz-book-seventh")) || {}; } catch (e) { /* storage unavailable */ }
-    if (Object.values(done).some(s => s.date === todayDateStr())) return [];
-    const next = [1, 2, 3, 4, 5].find(n => !done[n]);
-    return next ? [`Book quiz ${next}`] : [];
-  }
+  if (tab === "reading") return storedToday("map-quiz-raz")?.done ? [] : ["Today's book"]; // one graded book a day
   const todo = [];
-  for (const [cat, label] of TRIVIA_SETS[tab] || [[tab, "Daily 10 questions"]]) {
+  for (const [cat, label] of [[tab, "Daily 10 questions"]]) {
     if (!storedToday("map-quiz-trivia-" + cat)?.done) todo.push(label);
     if (wrongDue(cat)) todo.push(label + ": mistakes review");
   }
@@ -461,7 +455,7 @@ renderTodayResults();
 // Home-screen tabs: every section is geography unless it carries
 // a data-tab attribute, so a new topic is just another tagged section.
 const TAB_KEY = "map-quiz-tab";
-const TABS = ["geo", "chem", "typing", "life", "phys", "reading", "fr"];
+const TABS = ["geo", "chem", "typing", "life", "phys", "reading"];
 function showTab(tab) {
   document.querySelectorAll(".home-main .continent-group").forEach(section => {
     const sectionTab = section.dataset.tab || "geo";
@@ -470,6 +464,9 @@ function showTab(tab) {
     section.style.display = show ? "" : "none";
   });
   homeTab = tab;
+  // typing.html reads keys from its own page (it has no typing box), so give it the keyboard focus
+  const frame = { typing: ".typing-frame", reading: 'iframe[src="book.html"]' }[tab]; // book.html types without a box too
+  if (frame) setTimeout(() => document.querySelector(frame)?.contentWindow?.focus(), 0);
   renderSrs();
   document.querySelectorAll(".tabs .tab").forEach(btn => btn.classList.toggle("active", btn.dataset.tab === tab));
   try { localStorage.setItem(TAB_KEY, tab); } catch (e) { /* storage unavailable */ }
@@ -491,7 +488,7 @@ window.addEventListener("message", e => {
 window.addEventListener("message", e => {
   const d = e.data;
   if (e.origin !== location.origin || !d || (d.type !== "trivia-result" && d.type !== "trivia-review" && d.type !== "book-result")) return;
-  addTodayResult(null, d.correct, d.total, d.type === "book-result" ? `Book quiz ${d.quiz}` : d.type === "trivia-review" ? "Mistakes review" : "Daily 10 Questions", d.name);
+  if (!(d.type === "book-result" && !d.total)) addTodayResult(null, d.correct, d.total, d.type === "book-result" ? `Book: ${d.quiz}` : d.type === "trivia-review" ? "Mistakes review" : "Daily 10 Questions", d.name);
   updateTabChecks();
 });
 

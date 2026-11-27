@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Typing Trainer — Easy Levels</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika&display=swap">
   <style>
     /* Matches the map-quiz site: white page, green/blue accents, chunky bottom-shadow buttons. */
     :root{--muted:#afafaf;--text:#3c3c3c;--green:#58cc02;--green-d:#46a302;--blue:#1cb0f6;--blue-d:#1899d6;--line:#e5e5e5;--yellow:#ffc800}
@@ -32,18 +33,32 @@
     .next{background:#ddf4ff;color:var(--blue-d)}
     .typed-ok{background:#d7ffb8;color:#58a700}
     .typed-bad{background:#ffdfe0;color:#ea2b2b;text-decoration:line-through}
-    #typingInput{width:100%;background:#fff;color:var(--text);border-radius:14px;border:2px solid var(--line);padding:10px 12px;font-family:inherit;font-size:1.1rem;font-weight:600;outline:none}
-    #typingInput:focus{border-color:var(--blue)}
-    .riddle{font-size:1.35rem;line-height:1.5;text-align:center;font-weight:700;margin:6px 0 14px}
-    .blanks{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;margin:0 0 12px;font-size:1.6rem;font-weight:800;letter-spacing:.04em}
+    /* no visible typing box: keys are read from the page; this only brings up the keyboard on phones */
+    #typingInput{position:absolute;opacity:0;width:1px;height:1px;border:0;padding:0;pointer-events:none}
+    .defn{text-align:center;font-size:1.25rem;line-height:1.4;color:var(--text);margin:4px 0 8px}
+    .target.sentence{font-size:1.5rem;line-height:1.5;font-weight:700;letter-spacing:0;margin:6px 0 14px}
+    .blanks .au{margin:0 1px}
+    .blanks{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;margin:0 0 12px;font-size:2rem;font-weight:800;letter-spacing:.04em}
     .blanks .word{display:inline-flex}
     .blanks .bl{min-width:.8em;text-align:center;border-bottom:3px solid var(--text);margin:0 2px;color:transparent}
     .blanks .bl.done{color:#58a700;border-bottom-color:var(--green)}
     .blanks .bl.cur{border-bottom-color:var(--blue)}
     .blanks .bl.bad{border-bottom-color:#ea2b2b;background:#ffdfe0}
-    .blanks .au{margin:0 1px}
-    .pygrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:4px 0 10px;text-align:center;letter-spacing:0}.pycard{background:#f7fbff;border:2px solid var(--line);border-radius:12px;padding:6px 4px;cursor:pointer}.pycard:hover{border-color:var(--blue)}.pycard b{display:block;font-size:2rem;line-height:1.2}.pycard span{font-size:1.05rem;font-weight:800;color:var(--blue-d)}
-    .pyh{font-size:64px;line-height:1.2;font-weight:800;margin:4px 0}.pyp{font-size:1.9rem;font-weight:800;color:var(--blue-d);letter-spacing:.04em}
+    .pycard{max-width:440px;min-height:230px;margin:4px auto 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#f7fbff;border:2px solid var(--line);border-radius:18px;cursor:pointer;text-align:center;letter-spacing:0;user-select:none}.pycard:hover,.pycard.back{border-color:var(--blue)}.pycard b{font-size:min(5rem,18vw);line-height:1.2}.pycard .py{display:none;font-size:3.5rem;line-height:1.55}.pycard.back .py{display:block}.pycard.flip{animation:pyflip .25s ease-out}@keyframes pyflip{from{transform:rotateY(90deg)}}
+    .pymap{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;margin:0 0 12px;letter-spacing:0;line-height:1.3}.pymap span{position:relative;font-size:1.05rem;font-weight:800;color:var(--muted);background:#fff;border:2px solid var(--line);border-radius:999px;padding:3px 11px;cursor:pointer}.pymap span:hover{border-color:var(--blue)}.pymap span+span::before{content:"";position:absolute;right:100%;top:50%;width:18px;margin-right:2px;border-top:3px solid var(--line)}.pymap span.seen{color:var(--green-d);border-color:var(--green)}.pymap span.seen+span::before{border-color:var(--green)}.pymap span.now{color:#fff;background:var(--blue);border-color:var(--blue-d)}
+    .pyh{font-size:80px;line-height:1.2;font-weight:800;margin:4px 0}.pyp{font-size:1.9rem;font-weight:800;color:var(--blue-d);letter-spacing:.04em}
+    /* matching test and copy rounds */
+    .pmatch{display:flex;justify-content:center;gap:40px;margin:4px 0 10px;letter-spacing:0}.pmatch>div{display:flex;flex-direction:column;gap:8px;flex:0 1 240px}.pmatch button{font-family:inherit;font-size:1.5rem;font-weight:800;line-height:1.4;min-height:54px;color:var(--text);background:#fff;border:2px solid var(--line);border-radius:12px;cursor:pointer}.pmatch button.py{font-family:Andika,"Segoe UI",sans-serif;font-weight:400}.pmatch button.sel{background:#ddf4ff;border-color:var(--blue)}.pmatch button.ok{background:#eaffd9;border-color:var(--green);cursor:default}.pmatch button.bad{background:#ffdfe0;border-color:#ea2b2b}.pyshow{font-size:2.8rem;line-height:1.55}
+    /* pinyin in a literacy font (textbook-like g), the letter carrying the tone mark in red */
+    .py,.tc i{font-family:Andika,"Segoe UI",sans-serif;font-weight:400;color:#333;letter-spacing:.05em}.py i{display:inline-block;font-style:normal;margin:0 .16em;white-space:nowrap}.py em,.tc em{font-style:normal;color:#e02020}
+    /* lesson text: pinyin above each character */
+    .tline{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 0;letter-spacing:0;margin:4px 0 8px}
+    .tc{display:inline-flex;flex-direction:column;align-items:center;min-width:2.4rem;padding:0 6px;border-radius:8px;border-bottom:3px solid transparent}
+    .tc i{font-style:normal;font-size:1.5rem;line-height:1.6;height:1.6em;white-space:nowrap}.tc b{font-size:2.2rem;line-height:1.25}
+    .tc.done b{color:#58a700}.tc u{display:flex;justify-content:center;gap:6px;text-decoration:none;font-family:Andika,"Segoe UI",sans-serif;font-weight:700;font-size:1.4rem;letter-spacing:0;color:#58a700;min-height:1.7em}.tc u s{text-decoration:none;display:block;width:.8em;height:1.6em;line-height:1.5;text-align:center;border-bottom:3px solid #3c3c3c}.tc u s.on{border-color:var(--green)}.tc u s.cur{border-color:var(--blue)}.tc.cur{background:#ddf4ff;border-bottom-color:var(--blue)}.tc.bad{background:#ffdfe0;border-bottom-color:#ea2b2b}
+    /* lesson text test: drag each pinyin under its character */
+    .tline.place .tc{min-width:3.8rem;padding:0 3px}.slot{display:block;min-width:3.6rem;height:2.4rem;margin-top:2px;padding:0 3px;font-family:Andika,"Segoe UI",sans-serif;font-weight:400;font-size:1.3rem;line-height:2.2rem;color:#333;border:2px dashed #cfcfcf;border-radius:8px;white-space:nowrap}.slot em,.tile em{font-style:normal;color:#e02020}.slot.on{border-color:var(--blue);background:#f7fbff}.slot.ok{border:2px solid var(--green);background:#eaffd9}.tc.bad .slot{border-color:#ea2b2b}
+    .ptiles{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:10px 0;min-height:3rem;letter-spacing:0}.tile{position:relative;font-family:Andika,"Segoe UI",sans-serif;font-size:1.5rem;line-height:1.5;color:#333;background:#fff;border:2px solid var(--line);border-radius:10px;padding:2px 12px;box-shadow:0 3px 0 var(--line);cursor:grab;touch-action:none;user-select:none}.tile.drag{z-index:5;border-color:var(--blue);background:#ddf4ff;cursor:grabbing}
     .progress{height:10px;background:var(--line);border-radius:999px;overflow:hidden;margin:10px 0}
     .progress>span{display:block;height:100%;width:0;background:var(--green);transition:width .2s}
 
@@ -90,21 +105,19 @@
 
     <section class="card">
       <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center">
-        <button class="btn level active" id="lv3Btn">Level 1 — A→Z Order</button>
-        <button class="btn level" id="lv2Btn">Level 2 — Common Words</button>
-        <button class="btn level" id="lv4Btn">Level 3 — Riddles</button>
-        <button class="btn level" id="lv5Btn">Level 4 — 拼音 Pinyin</button>
-        <label class="pill" style="display:flex; align-items:center; gap:6px; margin-left:8px">
-          <input type="checkbox" id="soundToggle" checked /> Sound
-        </label>
+        <button class="btn level active" id="lv2Btn">Level 1 — Words</button>
+        <button class="btn level" id="lv4Btn">Level 2 — Sentences</button>
+        <button class="btn level" id="lv5Btn">Level 3 — 拼音 Pinyin</button>
+        <button class="btn level" id="lv6Btn">Level 4 — 课文 Text</button>
       </div>
       <div class="progress"><span id="progBar"></span></div>
       <div id="target" class="target"></div>
+      <div id="defn" class="defn" style="display:none"></div>
       <div id="stageLabel" style="display:none;text-align:center;font-size:.75rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--blue-d);margin:0 0 6px"></div>
       <div id="blanks" class="blanks" style="display:none"></div>
-      <div id="pyBar" style="display:none;text-align:center;margin:0 0 10px"><button class="btn" id="pyNext">Next</button> <button class="btn ghost" id="pyHear">🔊</button> <button class="btn ghost" id="pyPeek">👀 Peek</button><div id="pyPeekOut" style="font-size:1.7rem;font-weight:800;color:var(--blue-d);margin-top:8px;min-height:1.2em"></div><div style="font-size:.65rem;color:var(--muted);margin-top:6px">Words: HSK 1-2 lists from <a href="https://github.com/drkameleon/complete-hsk-vocabulary" target="_blank" rel="noopener">complete-hsk-vocabulary</a> (MIT), pinyin from CC-CEDICT (CC BY-SA 4.0).</div></div>
-      <input type="text" id="typingInput" placeholder="Click here and type…" autocomplete="off" spellcheck="false" />
-      <div class="hint" id="hintEl" style="color:var(--muted);margin-top:8px">Letters are case‑insensitive. Punctuation is ignored by design on these levels.</div>
+      <div id="pyBar" style="display:none;text-align:center;margin:0 0 10px"><button class="btn" id="pyNext">Next</button> <button class="btn ghost" id="pyHear">🔊</button> <button class="btn ghost" id="pyPeek">👀 Peek</button><div id="pyPeekOut" class="py" style="font-size:2.8rem;line-height:1.55;margin-top:8px;min-height:1.55em"></div></div>
+      <input type="text" id="typingInput" aria-label="Typing" autocomplete="off" autocapitalize="off" spellcheck="false" />
+      <div class="hint" id="hintEl" style="color:var(--muted);margin-top:8px"></div>
     </section>
 
     <!-- Hands & keyboard -->
@@ -188,17 +201,11 @@
     const targetEl=document.getElementById('target');
     const inputEl=document.getElementById('typingInput');
 
-    const lv2Btn=document.getElementById('lv2Btn');
-    const lv3Btn=document.getElementById('lv3Btn');
-    const lv4Btn=document.getElementById('lv4Btn');
+    const lv2Btn=document.getElementById('lv2Btn'), lv4Btn=document.getElementById('lv4Btn'), lv5Btn=document.getElementById('lv5Btn'), lv6Btn=document.getElementById('lv6Btn');
+
     const blanksEl=document.getElementById('blanks');
 
     const toast=document.getElementById('toast');
-
-    // Sound toggle
-    const soundToggle = document.getElementById('soundToggle');
-    let soundOn = true;
-    if(soundToggle){ soundToggle.checked = true; soundToggle.addEventListener('change', ()=>{ soundOn = soundToggle.checked; }); }
 
     // Praise words
     const praiseWords = ["Great!","Nice!","Perfect!"];
@@ -206,7 +213,6 @@
 
     // Simple ding using WebAudio
     function playDing(){
-      if(!soundOn) return;
       try{
         const Ctx = window.AudioContext || window.webkitAudioContext; const ctx = new Ctx();
         const o = ctx.createOscillator(); const g = ctx.createGain();
@@ -253,104 +259,40 @@
     }
 
     // --- Level logic
-    const commonWords=["the","be","to","of","and","a","in","that","have","I","it","for","not","on","with","he","as","you","do","at","this","but","his","by","from","they","we","say","her","she","or","an","will","my","one","all","would","there","their","what","so","up","out","if","about","who","get","which","go","me","when","make","can","like","time","no","just","him","know","take","people","into","year","your","good","some","could","them","see","other","than","then","now","look","only","come","its","over","think","also","back","after","use","two","how","our","work","first","well","way","even","new","want","because","any","these","give","day","most","us"];
-
-    let level=1; let goal=30; let score=0; let index=0; let targetText=''; let started=false; let alphabetIndex=0; let levelStartTime=0; let correctKeys=0; let totalKeys=0;
+    let level=2; let goal=60; let score=0; let index=0; let targetText=''; let levelStartTime=0; let correctKeys=0; let totalKeys=0;
 
     const todayStr=(()=>{ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); })();
-    // --- Level 4 (id 5): Chinese pinyin flashcards. 10 common words a day (HSK 1-2). First study them (characters + pinyin),
-    // then only the characters are shown and the child types the pinyin (tone marks are not typed; v or u for ü). One peek per word;
-    // a peeked word comes back once more at the end of the round.
-    const PY_KEY='map-quiz-typing-pinyin', PY_PER=10;
-    let pyBank=[], pySet=[], pyQueue=[], pyPhase='study', pyI=0, pyPeeked=false, pyRetried=new Set(), pyPlain='';
-    let pyState={date:todayStr,from:0,done:false};
-    try{ const s=JSON.parse(localStorage.getItem(PY_KEY)); if(s){ pyState = s.date===todayStr ? s : {date:todayStr,from:s.done?s.from+PY_PER:s.from,done:false}; } }catch(e){}
-    const savePy=()=>{ try{ localStorage.setItem(PY_KEY,JSON.stringify(pyState)); }catch(e){} };
-    fetch('data/pinyin.json').then(r=>r.json()).then(j=>{ pyBank=j; if(pyState.from>=pyBank.length) pyState.from=0; savePy(); if(level===5) setLevel(5); }).catch(()=>{});
-    // plain letters of a pinyin string: no tone marks, no spaces, ü kept
-    const toPlain=p=>p.normalize('NFD').replace(/[\u0300-\u0307\u0309-\u036f]/g,'').normalize('NFC').replace(/[\s']/g,'').toLowerCase();
-    const pyEls={bar:()=>document.getElementById('pyBar'),next:()=>document.getElementById('pyNext'),peek:()=>document.getElementById('pyPeek'),out:()=>document.getElementById('pyPeekOut')};
-    function pyStart(){
-      pySet=pyBank.slice(pyState.from,pyState.from+PY_PER); pyQueue=pySet.slice(); pyRetried=new Set(); pyI=0; pyPhase='study'; goal=pyQueue.length||PY_PER;
-      document.getElementById('hintEl').textContent = pyState.done ? 'Today\'s 10 words are done. Come back tomorrow for 10 new ones (you can still practice these).' : 'Read all 10 words together, then type the pinyin from memory. No tone marks needed (v or u for ü). You can peek once per word.';
-      pyShow();
-    }
-    function pyShow(){
-      const w=pyQueue[pyI]; if(!w){ targetEl.innerHTML=''; return; }
-      pyEls.out().textContent=''; clearKeys(); clearFingers();
-      if(pyPhase==='study'){
-        targetEl.innerHTML='<div class="pygrid">'+pySet.map((x,k)=>'<div class="pycard" data-k="'+k+'"><b>'+x.h+'</b><span>'+x.p+'</span></div>').join('')+'</div>';
-        blanksEl.style.display='none'; inputEl.style.display='none';
-        document.getElementById('stageLabel').textContent='Study all '+pySet.length+' words · tap a card to hear it';
-        pyEls.next().textContent = "I'm ready — test me";
-        pyEls.next().style.display=''; pyEls.peek().style.display='none'; document.getElementById('pyHear').style.display='none';
-      } else {
-        pyPlain=toPlain(w.p); pyPeeked=false; index=0;
-        targetEl.innerHTML='<div class="pyh">'+w.h+'</div>';
-        document.getElementById('stageLabel').textContent='Type the pinyin · word '+(score+1)+' of '+goal;
-        inputEl.style.display=''; inputEl.value=''; blanksEl.style.display=''; renderPyBlanks();
-        pyEls.next().style.display='none'; document.getElementById('pyHear').style.display=''; pyEls.peek().style.display=''; pyEls.peek().disabled=false; pyEls.peek().textContent='👀 Peek (once)';
-        inputEl.focus(); pyHighlight();
-      }
-    }
-    function renderPyBlanks(wrongAt){
-      const w=pyQueue[pyI]; blanksEl.innerHTML=''; let n=0;
-      w.p.split(' ').forEach(syl=>{
-        const word=document.createElement('span'); word.className='word'; blanksEl.appendChild(word);
-        [...toPlain(syl)].forEach(ch=>{ const s=document.createElement('span'); s.className='bl'+(n<index?' done':'')+(n===index?' cur':'')+(n===wrongAt?' bad':''); s.textContent=ch; word.appendChild(s); n++; });
-      });
-    }
-    function pyHighlight(){
-      clearKeys(); clearFingers(); const ch=pyPlain[index]; if(!ch) return; const k=ch==='ü'?'v':ch;
-      const id=keyIdMap[k]; if(id) document.getElementById(id)?.classList.add('active');
-      const f=fingerMap[k]; if(f&&f!=='thumbs') fingerEls[f].classList.add('active');
-    }
-    function pyKey(k){
-      if(pyPhase!=='test'||!/^[a-z]$/i.test(k)) return;
-      totalKeys++; const exp=pyPlain[index], key=k.toLowerCase();
-      if(exp===key || (exp==='ü' && (key==='v'||key==='u'))){
-        correctKeys++; index++;
-        if(index>=pyPlain.length){
-          renderPyBlanks(); celebrateBig(pickPraise()); pyDone(); return;
-        }
-        renderPyBlanks(); pyHighlight();
-      } else { renderPyBlanks(index); setTimeout(()=>renderPyBlanks(),250); }
-    }
-    function pyDone(){
-      const w=pyQueue[pyI];
-      if(pyPeeked && !pyRetried.has(w.h)){ pyRetried.add(w.h); pyQueue.push(w); goal++; }
-      score++; updateProgress(); pyI++;
-      if(score>=goal){ showCongrats(); return; }
-      pyShow();
-    }
-    pyEls.next().addEventListener('click',()=>{ if(pyPhase!=='study') return; pyPhase='test'; pyI=0; score=0; updateProgress(); pyShow(); });
-    const pySay=t=>{ if(!t||!window.speechSynthesis) return; const u=new SpeechSynthesisUtterance(t); u.lang='zh-CN'; u.rate=.8; speechSynthesis.cancel(); speechSynthesis.speak(u); };
-    targetEl.addEventListener('click',e=>{ const c=e.target.closest('.pycard'); if(c&&level===5&&pyPhase==='study') pySay(pySet[+c.dataset.k].h); });
-    pyEls.peek().addEventListener('click',()=>{ if(pyPeeked||pyPhase!=='test') return; pyPeeked=true; pyEls.out().textContent=pyQueue[pyI].p; pyEls.peek().disabled=true; inputEl.focus(); });
-    document.getElementById('pyHear').addEventListener('click',()=>pySay(pyQueue[pyI]?.h));
+    const hintEl=document.getElementById('hintEl'), stageEl=document.getElementById('stageLabel'), defEl=document.getElementById('defn');
 
-    // --- Level 4: riddles. Type the riddle first, then the answer. Sentence on top, underlined blanks below; only letters and spaces are typed.
-    let riddleBank=[], riddleSet=[], riddleStage=0;
-    // Riddles are fixed groups of 5, shortest first; one group per day. A new day moves on to the next group only if the last one was finished.
-    const RIDDLE_KEY='map-quiz-typing-riddles';
-    let riddleState={date:todayStr,from:0,done:false};
-    try{ const s=JSON.parse(localStorage.getItem(RIDDLE_KEY)); if(s){ riddleState = s.date===todayStr ? s : {date:todayStr,from:s.done?s.from+5:s.from,done:false}; } }catch(e){}
-    function saveRiddleState(){ try{ localStorage.setItem(RIDDLE_KEY,JSON.stringify(riddleState)); }catch(e){} }
-    fetch('data/riddles.json').then(r=>r.json()).then(j=>{ riddleBank=j.slice().sort((x,y)=>(x.q.length+x.a.length)-(y.q.length+y.a.length)); if(riddleState.from>=riddleBank.length) riddleState.from=0; saveRiddleState(); if(level===4) setLevel(4); }).catch(()=>{});
-    function pickRiddles(){ riddleSet=riddleBank.slice(riddleState.from,riddleState.from+5); const n=riddleState.from/5+1; document.getElementById('hintEl').textContent = riddleState.done ? 'Group '+n+' is done for today. Come back tomorrow for the next 5 riddles (you can still practice this group).' : 'Group '+n+': type 5 riddles today. First the riddle, then the answer. Punctuation is filled in for you.'; }
-    // One typing session = the three levels in order. Finishing a level moves straight on to the next; the day only counts as done
-    // (and is reported once to the home page) when all three have been completed. Progress survives a reload within the same day.
-    const DAY_KEY='map-quiz-typing-day';
-    let day={date:todayStr,levels:[],correct:0,total:0,secs:0,posted:false};
-    try{ const s=JSON.parse(localStorage.getItem(DAY_KEY)); if(s && s.date===todayStr) day=s; }catch(e){}
-    const saveDay=()=>{ try{ localStorage.setItem(DAY_KEY,JSON.stringify(day)); }catch(e){} };
-    let sessionDone=new Set(day.posted?[]:day.levels), sess=day.posted?{correct:0,total:0,secs:0}:{correct:day.correct,total:day.total,secs:day.secs};
-    const firstPending=()=>LEVEL_ORDER.find(l=>!sessionDone.has(l))||LEVEL_ORDER[0];
-    const dayMetaEl=()=>document.getElementById('dayMeta');
-    // a green check on every level button finished today (day.levels is kept for the whole day, even after the day is posted)
-    function markLevels(){ const btn={3:lv3Btn,2:lv2Btn,4:lv4Btn,5:lv5Btn}; LEVEL_ORDER.forEach(l=>btn[l].classList.toggle('done', day.levels.includes(l))); }
-    function updateDayMeta(){ markLevels(); dayMetaEl().textContent = (day.posted?LEVEL_ORDER.length:sessionDone.size)+'/'+LEVEL_ORDER.length+(day.posted?' ✓':''); }
-    function setStage(s){ riddleStage=s; const r=riddleSet[score]; targetText = r ? (s===0 ? r.q : r.a) : ''; index=0; document.getElementById('stageLabel').textContent = s===0 ? 'Step 1 of 2 · type the riddle' : 'Step 2 of 2 · now type the answer'; }
+    // --- Sound: a recorded clip when there is one, otherwise the browser voice. A browser may block sound until the first
+    // key or tap; the blocked clip is then played at that moment.
+    let player=null, pendingSound=null;
+    function tts(text,lang){ if(!window.speechSynthesis) return; const u=new SpeechSynthesisUtterance(text); u.lang=lang; u.rate=.85; speechSynthesis.cancel(); speechSynthesis.speak(u); }
+    function playClip(url,text,lang){
+      pendingSound=null; if(player) player.pause(); if(window.speechSynthesis) speechSynthesis.cancel();
+      const a=player=new Audio(url);
+      a.play().catch(err=>{ if(a!==player) return; if(err.name==='NotAllowedError') pendingSound=()=>playClip(url,text,lang); else if(err.name!=='AbortError') tts(text,lang); });
+    }
+    const unlockSound=()=>{ if(pendingSound){ const p=pendingSound; pendingSound=null; p(); } };
+
+    // --- Level 1 (id 2) and Level 2 (id 4): Essential English Words, starting at book level 2. One unit (20 words) a day.
+    // Level 1: every word is spelled 3 times, in 3 rounds, never the same word twice in a row.
+    // Level 2: type 5 sentences, the 5 shortest example sentences of the same unit.
+    const UNIT_KEY='map-quiz-typing-unit', ROUNDS=3, SENTENCES=5;
+    let unitBank=[], wordQueue=[], sentSet=[];
+    let unitState={date:todayStr,from:0,done:false};
+    try{ const s=JSON.parse(localStorage.getItem(UNIT_KEY)); if(s){ unitState = s.date===todayStr ? s : {date:todayStr,from:s.done?s.from+1:s.from,done:false}; } }catch(e){}
+    const saveUnit=()=>{ try{ localStorage.setItem(UNIT_KEY,JSON.stringify(unitState)); }catch(e){} };
+    fetch('data/essential.json').then(r=>r.json()).then(j=>{ unitBank=j; if(unitState.from>=unitBank.length) unitState.from=0; saveUnit(); if(!isPy()) setLevel(level); }).catch(()=>{ hintEl.textContent='Could not load the word list.'; });
+    const curUnit=()=>unitBank[unitState.from];
+    const shuffle=a=>{ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+    function buildWordQueue(words){
+      let q=words.slice();
+      for(let r=1;r<ROUNDS;r++){ let next=shuffle(words); if(next[0]===q[q.length-1]) next.push(next.shift()); q=q.concat(next); }
+      return q;
+    }
+    const wordSay=w=>playClip('data/word-audio/'+encodeURIComponent(w)+'.mp3',w,'en-US');
+    const sentSay=s=>playClip('data/sentence-audio/'+s.id+'.mp3',s.e,'en-US');
     const isTyped=ch=>/[a-z]/i.test(ch)||ch===' ';
     function skipAuto(){ while(index<targetText.length && !isTyped(targetText[index])) index++; }
     function renderBlanks(wrongAt){
@@ -364,57 +306,301 @@
         word.appendChild(s);
       });
     }
-    // Internal level ids stay 2 (words), 3 (A→Z), 4 (riddles); the player sees them as Level 2, 1, 3 and plays them in that order.
-    const DEFAULT_HINT='Letters are case‑insensitive. Punctuation is ignored by design on these levels.';
-    const LEVEL_NO={3:1,2:2,4:3,5:4}, LEVEL_ORDER=[3,2,4,5];
-    function setLevel(lv){
-      level = lv;
-      document.querySelectorAll('.btn.level').forEach(b=>b.classList.remove('active'));
-      (lv===2?lv2Btn:lv===3?lv3Btn:lv===5?lv5Btn:lv4Btn).classList.add('active');
-      targetEl.classList.toggle('riddle', lv===4); blanksEl.style.display = lv===4 ? '' : 'none'; document.getElementById('stageLabel').style.display = (lv===4||lv===5) ? '' : 'none'; pyEls.bar().style.display = lv===5 ? '' : 'none'; inputEl.style.display = '';
-      if(lv!==4&&lv!==5) document.getElementById('hintEl').textContent = DEFAULT_HINT;
-      if(lv===2){
-        goal = 20;
-      } else if(lv===3){
-        goal = 26;
-        alphabetIndex = 0;
-      } else if(lv===5){
-        goal = PY_PER;
-      } else {
-        goal = 5;
-        pickRiddles();
+
+    // --- Level 3 (id 5, words) and Level 4 (id 6, lesson text): Chinese, from the 义务教育 语文 textbooks (一年级下册 第16课 动物王国开大会 to 六年级下册), lesson by lesson. A lesson is split over several days
+    // (about 50 characters of text and about 8 words a part), and each part stays the same until it has been finished on 3 days.
+    // Each day: study the words one card at a time; match each word with its
+    // pinyin; type every word's pinyin 3 times while seeing it; type it once from memory (one peek per word; a peeked word comes back
+    // once). Level 4, the lesson text: type the pinyin of that day's sentences 3 times (3 rounds, in book order) with the characters
+    // and pinyin in view; then the test, dragging each pinyin under its character (8 characters at a time). The day's part is done when both levels are.
+    // Tone marks are not typed; v or u for ü. Punctuation and digits are filled in.
+    const PY_KEY='map-quiz-typing-textbook-2', PY_CHARS=50, PY_PER=8, PY_REPEAT=3;
+    let lessons=[], pySet=[], pySents=[], pyQueue=[], pyPhase='study', pyI=0, pyPeeked=false, pyRetried=new Set(), pyPlain='', pyAt=0, pyExam=[];
+    let pyState={date:todayStr,lesson:0,part:0,times:0,done:false}; // times: earlier days this part was finished on
+    try{ const s=JSON.parse(localStorage.getItem(PY_KEY)); if(s) pyState = s.date===todayStr ? s : {date:todayStr,lesson:s.lesson,part:s.part,times:(s.times||0)+(s.done?1:0),done:false}; }catch(e){}
+    const savePy=()=>{ try{ localStorage.setItem(PY_KEY,JSON.stringify(pyState)); }catch(e){} };
+    const hanCount=s=>(s.match(/[一-鿿]/g)||[]).length;
+    const lessonChars=l=>l.text.reduce((n,s)=>n+hanCount(s.h),0);
+    const lessonDays=l=>Math.min(l.text.length, Math.max(1, Math.ceil(lessonChars(l)/PY_CHARS), Math.ceil(l.words.length/PY_PER)));
+    // The words and sentences of one part. Sentences are shared out evenly over the lesson's days, in book order. Words: the next
+    // PY_PER of the lesson, starting over when it runs out; a lesson with fewer is topped up with words from earlier lessons.
+    function dayPart(l,part){
+      const d=lessonDays(l), total=lessonChars(l); let before=0;
+      const sents=l.text.filter(s=>{ const n=hanCount(s.h), k=Math.min(d-1,Math.floor((before+n/2)*d/total)); before+=n; return k===part; });
+      const n=l.words.length, take=Math.min(n,Math.max(PY_PER,Math.ceil(n/d))), words=Array.from({length:take},(_,k)=>l.words[(part*take+k)%n]);
+      const old=lessons.slice(0,lessons.indexOf(l)).reverse().flatMap(x=>x.words), need=PY_PER-words.length;
+      for(let k=0;k<old.length && words.length<PY_PER;k++){ const w=old[(part*need+k)%old.length]; if(!words.some(x=>x.h===w.h)) words.push(w); }
+      return {words, sents};
+    }
+    fetch('data/textbook.json').then(r=>r.json()).then(j=>{
+      lessons=j;
+      if(pyState.times>=PY_REPEAT){ pyState.part++; pyState.times=0; }
+      if(pyState.lesson<lessons.length && pyState.part>=lessonDays(lessons[pyState.lesson])){ pyState.lesson++; pyState.part=0; }
+      if(pyState.lesson>=lessons.length){ pyState.lesson=0; pyState.part=0; }
+      savePy(); if(isPy()) setLevel(level);
+    }).catch(()=>{ if(isPy()) hintEl.textContent='Could not load the textbook.'; });
+    // plain letters of a pinyin string: no tone marks, no spaces, ü kept
+    const toPlain=p=>p.normalize('NFD').replace(/[̀-̇̉-ͯ]/g,'').normalize('NFC').replace(/[\s']/g,'').toLowerCase();
+    const toneHtml=p=>p.normalize('NFC').replace(/[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜńňǹḿ]/g,'<em>$&</em>');
+    const wordPyHtml=p=>p.split(' ').map(x=>'<i>'+toneHtml(x)+'</i>').join('');
+    const pyEls={bar:()=>document.getElementById('pyBar'),next:()=>document.getElementById('pyNext'),peek:()=>document.getElementById('pyPeek'),out:()=>document.getElementById('pyPeekOut')};
+    function pyStart(){
+      const l=lessons[pyState.lesson]; if(!l){ targetEl.innerHTML=''; blanksEl.style.display='none'; stageEl.textContent=''; return; }
+      const t=dayPart(l,pyState.part); pySet=t.words; pyExam=t.sents; pySents=Array(ROUNDS).fill(t.sents).flat(); pyQueue=[]; pyRetried=new Set(); pyI=0; pyPhase=level===6?'text':'study';
+      goal=level===6?pySents.length+pyExam.length:pySet.length*(ROUNDS+2); // text: copies, test. words: match, copies, memory
+      hintEl.textContent = pyState.done ? 'Today\'s part is done. Come back tomorrow for the next one (you can still practice this one).' : '';
+      pyShow();
+    }
+    function pyShow(){
+      pyStopLoop(); pyEls.out().textContent=''; pyPlain=''; clearKeys(); clearFingers();
+      const hear=document.getElementById('pyHear'), peek=pyEls.peek(), next=pyEls.next();
+      next.style.display=pyPhase==='study'?'':'none';
+      hear.style.display=pyPhase==='study'||pyPhase==='match'?'none':'';
+      peek.style.display=pyPhase==='test'?'':'none';
+      pyEls.out().style.display=pyPhase==='test'?'':'none';
+      blanksEl.style.display=pyPhase==='copy'||pyPhase==='test'?'':'none';
+      if(pyPhase==='study'){
+        const w=pySet[pyI];
+        targetEl.innerHTML='<div class="pymap">'+pySet.map((x,k)=>'<span data-k="'+k+'" class="'+(k<pyI?'seen':k===pyI?'now':'')+'">'+x.h+'</span>').join('')+'</div><div class="pycard"><b>'+w.h+'</b><span class="py">'+wordPyHtml(w.p)+'</span></div>';
+        next.textContent=pyI<pySet.length-1?'Next word →':"I'm ready — test me";
+        pyLoop(w); return;
       }
+      if(pyPhase==='match'){ renderMatch(); return; }
+      if(pyPhase==='place'){ renderPlace(); return; }
+      pyPeeked=false; index=0; peek.disabled=false;
+      if(pyPhase==='copy'){
+        const w=pyQueue[pyI]; pyPlain=toPlain(w.p);
+        targetEl.innerHTML='<div class="pyh">'+w.h+'</div><div class="py pyshow">'+wordPyHtml(w.p)+'</div>';
+        renderPyBlanks(); pySay(w);
+      } else if(pyPhase==='test'){
+        const w=pyQueue[pyI]; pyPlain=toPlain(w.p);
+        targetEl.innerHTML='<div class="pyh">'+w.h+'</div>';
+        renderPyBlanks(); peek.textContent='👀 Peek (once)';
+      } else {
+        const s=pySents[pyI]; pyAt=-1; pyNextChar();
+        renderPyText(); pySentSay(s);
+      }
+      focusType(); pyHighlight();
+    }
+    // Matching test: pick a word and a pinyin. A wrong pair turns red and has to be matched again.
+    function renderMatch(){
+      const btn=(w,side)=>'<button type="button" data-side="'+side+'" data-i="'+pySet.indexOf(w)+'"'+(side==='p'?' class="py">'+wordPyHtml(w.p):'>'+w.h)+'</button>';
+      targetEl.innerHTML='<div class="pmatch"><div>'+shuffle(pySet).map(w=>btn(w,'h')).join('')+'</div><div>'+shuffle(pySet).map(w=>btn(w,'p')).join('')+'</div></div>';
+    }
+    function matchPick(b){
+      if(b.classList.contains('ok') || targetEl.querySelector('.bad')) return;
+      const other=targetEl.querySelector('.pmatch .sel');
+      if(!other || other.dataset.side===b.dataset.side){ other?.classList.remove('sel'); if(other!==b) b.classList.add('sel'); return; }
+      other.classList.remove('sel');
+      const [h,py]=b.dataset.side==='h'?[b,other]:[other,b], w=pySet[+h.dataset.i];
+      totalKeys++;
+      if(w.p!==pySet[+py.dataset.i].p){ [h,py].forEach(x=>x.classList.add('bad')); setTimeout(()=>[h,py].forEach(x=>x.classList.remove('bad')),700); return; }
+      correctKeys++; [h,py].forEach(x=>x.classList.add('ok')); pySay(w); score++; updateProgress();
+      if(targetEl.querySelectorAll('.pmatch .ok').length===pySet.length*2){
+        celebrateBig(pickPraise()); const set=pySet;
+        setTimeout(()=>{ if(level===5&&pyPhase==='match'&&pySet===set){ pyPhase='copy'; pyQueue=buildWordQueue(pySet); pyI=0; pyShow(); } },1500);
+      }
+    }
+    // Lesson text test: the whole sentence is shown; the pinyin of 8 characters at a time, shuffled, is to be dragged under them,
+    // then the next 8 appear. A wrong place sends the pinyin back.
+    function renderPlace(){
+      const s=pySents[pyI];
+      targetEl.innerHTML='<div class="tline place">'+[...s.h].map((c,i)=>'<span class="tc" data-i="'+i+'"><b>'+c+'</b>'+(s.p[i]?'<span class="slot"></span>':'')+'</span>').join('')+'</div><div class="ptiles"></div>';
+      placeBatch();
+    }
+    // tiles for the next 8 empty places; returns how many
+    function placeBatch(){
+      const s=pySents[pyI], cells=[...targetEl.querySelectorAll('.tline.place .tc')].filter(c=>c.querySelector('.slot:not(.ok)')).slice(0,8);
+      cells.forEach(c=>c.querySelector('.slot').classList.add('on'));
+      targetEl.querySelector('.ptiles').innerHTML=shuffle(cells.map(c=>+c.dataset.i)).map(i=>'<button type="button" class="tile" data-i="'+i+'">'+toneHtml(s.p[i])+'</button>').join('');
+      return cells.length;
+    }
+    function placeTile(tile,cell){
+      const s=pySents[pyI], slot=cell?.querySelector('.slot'); if(!slot||slot.classList.contains('ok')) return;
+      const p=s.p[+tile.dataset.i];
+      totalKeys++;
+      if(!slot.classList.contains('on')||s.p[+cell.dataset.i]!==p){ cell.classList.add('bad'); setTimeout(()=>cell.classList.remove('bad'),700); return; }
+      correctKeys++; slot.innerHTML=toneHtml(p); slot.classList.replace('on','ok'); tile.remove();
+      if(!targetEl.querySelector('.tile') && !placeBatch()){
+        celebrateBig(pickPraise()); pySentSay(s); const at=pyI, set=pySents;
+        setTimeout(()=>{ if(level===6&&pyPhase==='place'&&pyI===at&&pySents===set) pyDone(); },1500);
+      }
+    }
+    let drag=null;
+    targetEl.addEventListener('pointerdown',e=>{ const t=e.target.closest('.tile'); if(!t||drag) return; e.preventDefault(); drag={t,x:e.clientX,y:e.clientY}; t.classList.add('drag'); t.setPointerCapture(e.pointerId); });
+    targetEl.addEventListener('pointermove',e=>{ if(drag) drag.t.style.transform='translate('+(e.clientX-drag.x)+'px,'+(e.clientY-drag.y)+'px)'; });
+    const endDrag=e=>{
+      if(!drag) return; const t=drag.t; drag=null; t.classList.remove('drag'); t.style.transform='';
+      if(e.type!=='pointerup') return;
+      const cell=document.elementsFromPoint(e.clientX,e.clientY).map(el=>el.closest('.tline.place .tc')).find(Boolean);
+      if(cell) placeTile(t,cell);
+    };
+    targetEl.addEventListener('pointerup',endDrag);
+    targetEl.addEventListener('pointercancel',endDrag);
+    function renderPyBlanks(wrongAt){
+      const w=pyQueue[pyI]; blanksEl.innerHTML=''; let n=0;
+      w.p.split(' ').forEach(syl=>{
+        const word=document.createElement('span'); word.className='word'; blanksEl.appendChild(word);
+        [...toPlain(syl)].forEach(ch=>{ const s=document.createElement('span'); s.className='bl'+(n<index?' done':'')+(n===index?' cur':'')+(n===wrongAt?' bad':''); s.textContent=ch; word.appendChild(s); n++; });
+      });
+    }
+    // move to the next character of the sentence that has pinyin to type; false at the end of the sentence
+    function pyNextChar(){
+      const s=pySents[pyI]; index=0;
+      do{ pyAt++; }while(pyAt<s.p.length && !s.p[pyAt]);
+      pyPlain=pyAt<s.p.length?toPlain(s.p[pyAt]):'';
+      return pyPlain!=='';
+    }
+    // each character with its pinyin above it and, under it, one blank per letter that fills as it is typed
+    function renderPyText(wrong){
+      const s=pySents[pyI];
+      targetEl.innerHTML='<div class="tline">'+[...s.h].map((c,i)=>{
+        const cur=i===pyAt, done=i<pyAt && s.p[i];
+        const typed=s.p[i] ? [...toPlain(s.p[i])].map((ch,k)=>done||(cur&&k<index) ? '<s class="on">'+ch+'</s>' : '<s'+(cur&&k===index?' class="cur"':'')+'></s>').join('') : '';
+        return '<span class="tc'+(done?' done':'')+(cur?' cur':'')+(cur&&wrong?' bad':'')+'"><i>'+toneHtml(s.p[i])+'</i><b>'+c+'</b><u>'+typed+'</u></span>';
+      }).join('')+'</div>';
+    }
+    function pyHighlight(){
+      clearKeys(); clearFingers(); const ch=pyPlain[index]; if(!ch) return; const k=ch==='ü'?'v':ch;
+      const id=keyIdMap[k]; if(id) document.getElementById(id)?.classList.add('active');
+      const f=fingerMap[k]; if(f&&f!=='thumbs') fingerEls[f].classList.add('active');
+    }
+    function pyKey(k){
+      if(!pyPlain||!/^[a-z]$/i.test(k)) return;
+      const render=pyPhase==='text'?renderPyText:renderPyBlanks;
+      totalKeys++; const exp=pyPlain[index], key=k.toLowerCase();
+      if(exp===key || (exp==='ü' && (key==='v'||key==='u'))){
+        correctKeys++; index++;
+        if(index>=pyPlain.length){
+          if(pyPhase==='text'){
+            pyCharSay(pySents[pyI],pyAt);
+            if(pyNextChar()){ renderPyText(); pyHighlight(); return; }
+            // the next sentence starts talking at once, so give the last character time to be heard
+            renderPyText(); celebrateBig(pickPraise()); const at=pyI, set=pySents;
+            setTimeout(()=>{ if(level===6&&pyPhase==='text'&&pyI===at&&pySents===set) pyDone(); },900); return;
+          }
+          render(); celebrateBig(pickPraise()); pyDone(); return;
+        }
+        render(); pyHighlight();
+      } else { const at=pyI, ph=pyPhase; render(ph==='text'?true:index); setTimeout(()=>{ if(isPy()&&pyI===at&&pyPhase===ph) render(); },250); }
+    }
+    function pyDone(){
+      const w=pyQueue[pyI];
+      if(pyPhase==='test' && pyPeeked && !pyRetried.has(w.h)){ pyRetried.add(w.h); pyQueue.push(w); goal++; }
+      pyPlain=''; score++; updateProgress(); pyI++;
+      if(score>=goal){ showCongrats(); return; }
+      if(pyPhase==='copy' && pyI>=pyQueue.length){ const last=w; pyPhase='test'; pyQueue=shuffle(pySet); if(pyQueue[0]===last) pyQueue.push(pyQueue.shift()); pyI=0; }
+      if(pyPhase==='text' && pyI>=pySents.length){ pyPhase='place'; pySents=pyExam; pyI=0; }
+      pyShow();
+    }
+    pyEls.next().addEventListener('click',()=>{
+      if(pyPhase!=='study') return;
+      if(pyI<pySet.length-1) pyI++; else { pyPhase='match'; pyI=0; score=0; updateProgress(); }
+      pyShow();
+    });
+    const pySay=w=>{ if(w) playClip('data/cn-audio/'+w.a+'.mp3',w.h,'zh-CN'); };
+    const pySentSay=s=>{ if(s) playClip('data/cn-text-audio/'+s.a+'.mp3',s.h,'zh-CN'); };
+    // A typed character of the lesson text is read aloud: one clip per pinyin syllable, data/cn-syllable/<letters><tone 0-4>.mp3, v for ü.
+    const pyFile=p=>{ const d=p.normalize('NFD'), t=d.match(/[̄́̌̀]/);
+      return d.replace(/[̄́̌̀]/g,'').normalize('NFC').replace('ü','v')+(t?'̄́̌̀'.indexOf(t[0])+1:0); };
+    const pyCharSay=(s,i)=>playClip('data/cn-syllable/'+pyFile(s.p[i])+'.mp3',[...s.h][i],'zh-CN');
+    // A study card's word is read over and over, with a silence twice as long as the clip between readings, until the card changes.
+    // The card shows the characters while the word is read and turns over to the pinyin in the silence; a tap also turns it.
+    // It waits while the page is not on screen (another tab of the home page), and retries if the browser blocks it.
+    function pyFlip(back){
+      const c=targetEl.querySelector('.pycard'); if(!c || c.classList.contains('back')===back) return;
+      c.classList.toggle('back',back); c.classList.remove('flip'); void c.offsetWidth; c.classList.add('flip');
+    }
+    let loopClip=null, loopTimer=0;
+    function pyStopLoop(){ clearTimeout(loopTimer); if(loopClip){ loopClip.pause(); loopClip=null; } }
+    function pyLoop(w){
+      pendingSound=null; if(player) player.pause();
+      const a=loopClip=new Audio('data/cn-audio/'+w.a+'.mp3');
+      const later=ms=>{ if(a===loopClip){ clearTimeout(loopTimer); loopTimer=setTimeout(play,ms); } };
+      const play=()=>{
+        if(document.hidden || (window.frameElement && !window.frameElement.getClientRects().length)){ later(1000); return; }
+        a.play().catch(err=>{ if(a!==loopClip || err.name==='AbortError') return; if(err.name!=='NotAllowedError') tts(w.h,'zh-CN'); later(err.name==='NotAllowedError'?1000:3000); });
+      };
+      a.onplaying=()=>{ if(a===loopClip) pyFlip(false); };
+      a.onended=()=>{ if(a===loopClip){ pyFlip(true); later(a.duration*2000); } };
+      play();
+    }
+    targetEl.addEventListener('click',e=>{
+      if(isPy()){ if(pyPhase==='match'){ const b=e.target.closest('.pmatch button'); if(b) matchPick(b); return; } const m=e.target.closest('.pymap span'); if(m&&pyPhase==='study'){ pyI=+m.dataset.k; pyShow(); return; } const c=e.target.closest('.pycard'); if(c&&pyPhase==='study') pyFlip(!c.classList.contains('back')); else if(pyPhase==='text') pySentSay(pySents[pyI]); }
+      else if(level===2){ const w=wordQueue[score]; if(w) wordSay(w.w); }
+      else { const s=sentSet[score]; if(s) sentSay(s); }
+    });
+    pyEls.peek().addEventListener('click',()=>{
+      if(pyPhase==='test' && !pyPeeked){ pyPeeked=true; pyEls.out().innerHTML=wordPyHtml(pyQueue[pyI].p); pyEls.peek().disabled=true; }
+      focusType();
+    });
+    document.getElementById('pyHear').addEventListener('click',()=>{ if(pyPhase==='text'||pyPhase==='place') pySentSay(pySents[pyI]); else pySay(pyQueue[pyI]); focusType(); });
+
+    // One typing session = the four levels in order. Finishing a level moves straight on to the next; the day only counts as done
+    // (and is reported once to the home page) when all four have been completed. Progress survives a reload within the same day.
+    // Internal level ids are 2 (words), 4 (sentences), 5 (pinyin words), 6 (lesson text); the player sees them as Level 1 to 4.
+    const LEVEL_NO={2:1,4:2,5:3,6:4}, LEVEL_ORDER=[2,4,5,6];
+    const isPy=()=>level===5||level===6;
+    const DAY_KEY='map-quiz-typing-day';
+    let day={date:todayStr,levels:[],correct:0,total:0,secs:0,posted:false};
+    try{ const s=JSON.parse(localStorage.getItem(DAY_KEY)); if(s && s.date===todayStr) day=s; }catch(e){}
+    const saveDay=()=>{ try{ localStorage.setItem(DAY_KEY,JSON.stringify(day)); }catch(e){} };
+    let sessionDone=new Set(day.posted?[]:day.levels.filter(l=>LEVEL_ORDER.includes(l))), sess=day.posted?{correct:0,total:0,secs:0}:{correct:day.correct,total:day.total,secs:day.secs};
+    const firstPending=()=>LEVEL_ORDER.find(l=>!sessionDone.has(l))||LEVEL_ORDER[0];
+    const dayMetaEl=()=>document.getElementById('dayMeta');
+    const levelBtn={2:lv2Btn,4:lv4Btn,5:lv5Btn,6:lv6Btn};
+    // a green check on every level button finished today (day.levels is kept for the whole day, even after the day is posted)
+    function markLevels(){ LEVEL_ORDER.forEach(l=>levelBtn[l].classList.toggle('done', day.levels.includes(l))); }
+    function updateDayMeta(){ markLevels(); dayMetaEl().textContent = (day.posted?LEVEL_ORDER.length:sessionDone.size)+'/'+LEVEL_ORDER.length+(day.posted?' ✓':''); }
+    function setLevel(lv){
+      pyStopLoop(); level = lv;
+      document.querySelectorAll('.btn.level').forEach(b=>b.classList.remove('active'));
+      levelBtn[lv].classList.add('active');
+      targetEl.classList.toggle('sentence', lv===4); blanksEl.style.display = lv===4 ? '' : 'none'; defEl.style.display = lv===2 ? '' : 'none'; pyEls.bar().style.display = isPy() ? '' : 'none'; stageEl.style.display = isPy() ? 'none' : '';
       // reset session counters
-      score = 0; index = 0; correctKeys = 0; totalKeys = 0; levelStartTime = Date.now();
-      scoreMeta.textContent = score+"/"+goal;
+      score = 0; index = 0; correctKeys = 0; totalKeys = 0; levelStartTime = Date.now(); targetText='';
+      const u=curUnit(); wordQueue=[]; sentSet=[];
+      if(isPy()){ goal = 0; }
+      else if(lv===2){ if(u) wordQueue=buildWordQueue(u.words); goal = wordQueue.length||60;
+        hintEl.textContent = unitState.done ? 'Today\'s unit is done. Come back tomorrow for the next one (you can still practice this one).' : 'Listen, read the meaning and just type the word. Each word comes 3 times. Tap the word to hear it again.'; }
+      else { if(u) sentSet=u.words.map((w,k)=>({e:w.e,id:u.level+'-'+u.unit+'-'+k})).filter(x=>x.e).sort((a,b)=>a.e.length-b.e.length).slice(0,SENTENCES); goal = SENTENCES;
+        hintEl.textContent = 'Type the sentence. Punctuation is filled in for you. Tap the sentence to hear it again.'; }
       levelMeta.textContent = LEVEL_NO[lv];
       newTarget();
       updateProgress();
-      inputEl.focus();
+      focusType();
     }
 
     function updateProgress(){ const p = goal? Math.round((score/goal)*100):0; progBar.style.width=p+"%"; scoreMeta.textContent=score+"/"+goal; }
 
-    function newTarget(){ index=0; if(level===5){ pyStart(); inputEl.value=''; started=false; return; } if(level===2){ // random common word
-        targetText = commonWords[Math.floor(Math.random()*commonWords.length)];
-      } else if(level===4){ // riddle: type the letters, punctuation is filled in
-        setStage(0);
-      } else { // level 3 A->Z
-        const letters="abcdefghijklmnopqrstuvwxyz"; targetText = letters[alphabetIndex%26];
+    function newTarget(){
+      index=0;
+      if(isPy()){ pyStart(); return; }
+      const u=curUnit(); if(!u){ targetEl.innerHTML=''; defEl.textContent=''; stageEl.textContent=''; return; }
+      const where='Level '+u.level+' · Unit '+u.unit;
+      if(level===2){
+        const w=wordQueue[score]; targetText=w.w;
+        stageEl.textContent=where+' · round '+(Math.floor(score/u.words.length)+1)+' of '+ROUNDS;
+        defEl.textContent=w.d;
+        renderTarget(); highlightNext(); wordSay(w.w);
+      } else {
+        const s=sentSet[score]; targetText=s.e;
+        stageEl.textContent=where+' · sentence '+(score+1)+' of '+goal;
+        targetEl.textContent=s.e; skipAuto(); renderBlanks(); highlightNext(); sentSay(s);
       }
-      renderTarget(); if(level===4){ skipAuto(); renderBlanks(); } highlightNext(); inputEl.value=''; started=false; }
+    }
 
-    function finishItem(){ score++; flash('Nice!'); updateProgress(); if(level===3){ alphabetIndex++; }
+    function finishItem(){ score++; flash('Nice!'); updateProgress();
       if(score>=goal){ showCongrats(); } else { newTarget(); } }
 
     function showCongrats(){
       const secs=Math.max(0,(Date.now()-levelStartTime)/1000), wasPosted=day.posted;
       sessionDone.add(level); sess.correct+=correctKeys; sess.total+=totalKeys; sess.secs+=secs;
-      if(level===4 && !riddleState.done){ riddleState.done=true; saveRiddleState(); }
-      if(level===5 && !pyState.done){ pyState.done=true; savePy(); }
+      if(isPy() && !pyState.done){ pyState[level===5?'words':'text']=true; pyState.done=!!(pyState.words&&pyState.text); savePy(); }
+      if(level===2 && !unitState.done){ unitState.done=true; saveUnit(); }
       if(!wasPosted){ day.levels=[...sessionDone]; day.correct=sess.correct; day.total=sess.total; day.secs=sess.secs; }
       if(sessionDone.size<LEVEL_ORDER.length){ saveDay(); updateDayMeta(); flash('Level '+LEVEL_NO[level]+' complete!'); setLevel(firstPending()); return; }
-      // all three levels done
+      // all levels done
       const acc = sess.total>0 ? (sess.correct/sess.total*100) : 100;
       document.getElementById('congratsMsg').innerHTML = `All ${LEVEL_ORDER.length} levels complete!<br>Time: <b>${sess.secs.toFixed(1)}s</b> · Accuracy: <b>${acc.toFixed(1)}%</b>`;
       document.getElementById('congrats').classList.add('show');
@@ -427,57 +613,48 @@
     }
 
     // --- Events
-    lv2Btn.addEventListener('click',()=>setLevel(2));
-    lv3Btn.addEventListener('click',()=>setLevel(3));
-    lv4Btn.addEventListener('click',()=>setLevel(4));
-    lv5Btn.addEventListener('click',()=>setLevel(5));
+    // There is no visible typing box: keys are read from the whole page. The hidden box only brings up the keyboard on phones and tablets.
+    // Only touch devices focus the hidden box: on a computer a focused box lets a Chinese input method take over the keys.
+    function focusType(){ if(matchMedia('(pointer: coarse)').matches) inputEl.focus({preventScroll:true}); else document.activeElement?.blur?.(); }
+    LEVEL_ORDER.forEach(l=>levelBtn[l].addEventListener('click',()=>setLevel(l)));
     const closeOverlay=()=>{ document.getElementById('congrats').classList.remove('show'); setLevel(firstPending()); };
     document.getElementById('closeCongrats').addEventListener('click',closeOverlay);
     document.getElementById('nextLevel').addEventListener('click',closeOverlay);
+    document.addEventListener('click',e=>{ unlockSound(); if(!e.target.closest('button,input,label,.overlay')) focusType(); });
 
-    // Phone and tablet keyboards often report key "Unidentified"; their letters arrive as input events instead.
-    inputEl.addEventListener('input',()=>{ if(level!==5) return; const v=inputEl.value; inputEl.value=''; for(const ch of v) pyKey(ch); });
-    inputEl.addEventListener('keydown',(e)=>{
-      if(level===5){ if(e.key.length===1 && !e.ctrlKey && !e.metaKey){ e.preventDefault(); pyKey(e.key); } return; }
-      if(e.key==='Backspace'){
-        if(index>0){ index--; const span=targetEl.children[index]; span.classList.remove('typed-ok','typed-bad'); highlightNext(); }
-        return;
-      }
-      if(e.key.length!==1) return;
-      if(!e.ctrlKey && !e.metaKey) e.preventDefault(); // the box is only a focus sink; a letter left in it showed up in the next word
-      if(level===4){
-        if(!targetText) return;
-        totalKeys++;
-        if(targetText[index].toLowerCase()===e.key.toLowerCase()){
-          correctKeys++; index++; skipAuto();
-          if(index>=targetText.length){
-            if(riddleStage===0){ flash('Now the answer!'); setStage(1); renderTarget(); skipAuto(); renderBlanks(); highlightNext(); if(index<targetText.length) return; }
-            renderBlanks(); celebrateBig(pickPraise()); finishItem(); return;
-          }
-          renderBlanks(); renderTarget(); highlightNext();
-        } else { renderBlanks(index); setTimeout(()=>renderBlanks(),250); }
-        return;
-      }
+    function typeChar(k){
+      if(isPy()){ pyKey(k); return; }
+      if(!targetText || index>=targetText.length) return;
       totalKeys++;
-      const expected=targetText[index] || targetText; // single-letter levels use [0]
-      const ok = expected.toLowerCase() === e.key.toLowerCase();
-      if(level===2){ const span=targetEl.children[index]; span.classList.add(ok?'typed-ok':'typed-bad'); }
-      if(ok){
-        correctKeys++;
-        index++;
-        if(level!==2){
-          celebrateBig(pickPraise());
-          finishItem();
-        } else {
-          if(index>=targetText.length){
-            celebrateBig(pickPraise());
-            finishItem();
-          }
-        }
+      const plain = c => c.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase(); // café: e counts for é
+      const ok = plain(targetText[index]) === plain(k);
+      if(level===4){
+        if(ok){ correctKeys++; index++; skipAuto(); if(index>=targetText.length){ renderBlanks(); celebrateBig(pickPraise()); finishItem(); return; } renderBlanks(); highlightNext(); }
+        else { renderBlanks(index); setTimeout(()=>renderBlanks(),250); }
+        return;
       }
-      const pid=keyIdMap[e.key]||keyIdMap[e.key.toUpperCase?.()]; if(pid){ const keyEl=document.getElementById(pid); keyEl?.classList.add('pressed'); setTimeout(()=>keyEl?.classList.remove('pressed'),120); }
+      const span=targetEl.children[index]; span.classList.remove('typed-ok','typed-bad'); span.classList.add(ok?'typed-ok':'typed-bad');
+      if(ok){ correctKeys++; index++; if(index>=targetText.length){ celebrateBig(pickPraise()); finishItem(); return; } }
+      const pid=keyIdMap[k]; if(pid){ const keyEl=document.getElementById(pid); keyEl?.classList.add('pressed'); setTimeout(()=>keyEl?.classList.remove('pressed'),120); }
       highlightNext();
+    }
+    document.addEventListener('keydown',(e)=>{
+      if(document.getElementById('congrats').classList.contains('show') || e.ctrlKey || e.metaKey || e.altKey) return;
+      if(e.key.length!==1) return;
+      e.preventDefault(); // also keeps the space bar from pressing a focused button
+      // the blocked first sound is replayed only if this key does not already finish the item
+      unlockSound(); typeChar(e.key);
     });
+    // Phone and tablet keyboards often report key "Unidentified"; their letters arrive as input events instead. While a keyboard
+    // is composing (pinyin input, word suggestions) the box holds everything typed so far, so only the new letters are used.
+    let used='';
+    inputEl.addEventListener('input',e=>{
+      const keep=e.isComposing, v=keep||used ? inputEl.value.replace(/[\s'’]/g,'') : inputEl.value;
+      const add=v.startsWith(used)?v.slice(used.length):'';
+      used=keep?v:''; if(!keep) inputEl.value='';
+      unlockSound(); for(const ch of add) typeChar(ch);
+    });
+    inputEl.addEventListener('compositionend',()=>{ used=''; inputEl.value=''; });
 
     // Init
     buildKeyboard();
@@ -492,8 +669,7 @@
       try{
         const r1=document.getElementById('row1');
         if(r1 && r1.children.length===0) buildKeyboard();
-        const t=document.getElementById('target');
-        if(t && t.textContent.trim().length===0) setLevel(firstPending());
+        focusType();
       }catch(e){}
     });
   </script>

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Book quizzes</title>
+  <title>French</title>
   <style>
     :root{--muted:#afafaf;--text:#3c3c3c;--green:#58cc02;--green-d:#46a302;--blue:#1cb0f6;--red:#ea2b2b;--line:#e5e5e5}
     *{box-sizing:border-box}
@@ -13,87 +13,260 @@
     h1{margin:0 0 6px;font-size:1.2rem;font-weight:800;color:var(--green)}
     .meta{font-size:.8rem;color:var(--muted);margin:0 0 12px}
     .q{font-size:1.1rem;line-height:1.4;margin:10px 0 14px}
-    .tag{display:inline-block;font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--blue);margin-right:8px}
-    .tag.life{color:#ce82ff}
-    .tag.word{color:#ff9600}
     .opt{display:block;width:100%;text-align:left;margin:0 0 8px;padding:10px 14px;background:#fff;color:var(--text);border:2px solid var(--line);border-radius:14px;box-shadow:0 3px 0 var(--line);font:inherit;cursor:pointer}
     .opt:disabled{cursor:default}
     .opt:not(:disabled):hover{border-color:var(--blue)}
     .opt.ok{background:#d7ffb8;border-color:var(--green)}
     .opt.bad{background:#ffdfe0;border-color:var(--red)}
-    .btn{appearance:none;background:var(--green);color:#fff;border:0;padding:8px 18px;border-radius:14px;font:inherit;font-size:.8rem;font-weight:800;text-transform:uppercase;letter-spacing:.03em;cursor:pointer;box-shadow:0 4px 0 var(--green-d)}
+    .btn{appearance:none;background:var(--green);color:#fff;border:0;padding:8px 18px;border-radius:14px;font:inherit;font-size:.8rem;font-weight:800;text-transform:uppercase;letter-spacing:.03em;cursor:pointer;box-shadow:0 4px 0 var(--green-d);margin:0 8px 8px 0}
     .btn.ghost{background:#fff;color:var(--blue);border:2px solid var(--line);box-shadow:0 3px 0 var(--line)}
     .why{margin:12px 0 10px;padding:10px 14px;background:#fff7d6;border:2px solid #ffc800;border-radius:14px;font-size:.95rem;line-height:1.4}
     .progress{height:10px;background:var(--line);border-radius:999px;overflow:hidden;margin:0 0 10px}
     .progress>span{display:block;height:100%;width:0;background:var(--green)}
-    .qz{display:flex;align-items:center;gap:12px;margin:0 0 10px;padding:12px 14px;border:2px solid var(--line);border-radius:14px;box-shadow:0 3px 0 var(--line)}
-    .qz.done{background:#f3ffe6;border-color:var(--green)}
-    .qz>div{flex:1;min-width:0}
-    .qz b{display:block;font-size:1rem}
-    .qz span{font-size:.8rem;color:var(--muted)}
+    .lv{display:inline-block;min-width:2.2em;text-align:center;padding:2px 10px;margin-right:8px;border-radius:999px;background:#ddf4ff;color:var(--blue);font-weight:800}
+    .artbox{background:#f4f8ff;border-left:4px solid var(--blue);border-radius:8px;padding:.7rem 1rem;margin:0 0 .8rem;max-height:60vh;overflow:auto}
+    .art{margin:.3rem 0;line-height:1.7;font-size:1.15rem}
+    .w{cursor:pointer;border-radius:4px}.w:hover{background:#dbeafe}
+    .gloss{position:sticky;bottom:6px;margin:8px 2px 0;padding:8px 12px;border-radius:12px;background:#fff8dc;border:2px solid #ffc800;font-weight:700;font-size:.95rem;line-height:1.4;display:none}.gloss b{color:var(--green-d)}
+    select{font:inherit;padding:4px 8px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--text)}
+    .ln{margin:0}.en{font:inherit;font-size:.65rem;font-weight:800;color:var(--blue);background:#ddf4ff;border:0;border-radius:8px;padding:1px 6px;cursor:pointer;vertical-align:middle}
+    .tr{margin:0 0 .5rem;padding:4px 10px;border-left:3px solid #ffc800;background:#fff8dc;border-radius:6px;font-size:.95rem;line-height:1.5}
+    .fc{text-align:center;padding:28px 10px;margin:0 0 12px;border:2px solid var(--line);border-radius:16px;box-shadow:0 3px 0 var(--line);cursor:pointer;min-height:130px}
+    .fw{font-size:2rem;font-weight:800}.fe{font-size:1.4rem;color:var(--green-d);margin-top:10px}
+    .tp{font-size:2.4rem;font-weight:800;text-align:center;margin:8px 0;line-height:1.5}.tp.long{font-size:1.5rem}
+    .tp span{border-radius:4px;white-space:pre-wrap}.tp .ok{color:#58a700;background:#d7ffb8}.tp .cur{background:#ddf4ff;box-shadow:0 3px 0 var(--blue)}.tp .bad{background:#ffdfe0;box-shadow:0 3px 0 var(--red)}
+    .tm{text-align:center;font-size:1.15rem;margin:0 0 12px}
+    /* no visible typing box: keys are read from the page; this only brings up the keyboard on phones */
+    #kb{position:absolute;opacity:0;width:1px;height:1px;border:0;padding:0;pointer-events:none}
     .credit{font-size:.65rem;color:var(--muted);margin:12px 2px 0;line-height:1.4}
   </style>
 </head>
 <body>
 <div class="wrap">
   <div class="card" id="card"></div>
-  <p class="credit">Quizzes written for this site about <i>The Seventh Most Important Thing</i> by Shelley Pearsall. Read the book on paper, then take the quizzes here; the book's text is not included.</p>
+  <div id="gloss" class="gloss" role="status" aria-live="polite"></div>
+  <p class="credit">French graded readers from Reading A–Z (levels aa to Z), © Learning A–Z. One book a day, from easiest to hardest. Tap a word to hear it and see its English meaning (<a href="https://en.wiktionary.org" target="_blank" rel="noopener">Wiktionary</a>, CC BY-SA 4.0).</p>
 </div>
 <script>
-const KEY = "map-quiz-book-seventh"; // { "<quiz id>": { score, total, date } }
+const KEY = "map-quiz-raz"; // { from: index of the current book, date, done }
 const card = document.getElementById("card");
-let book, saved = {};
-try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { /* storage unavailable */ }
+const LEVELS = ["aa","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z"];
+let books = [], state;
 
+const esc = s => String(s).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const esc = s => s.replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
-
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+const words = t => esc(t).replace(/\S+/g, w => /[a-zà-ÿ]/i.test(w) ? `<span class="w">${w}</span>` : w);
 
-// One new quiz a day: the first quiz not yet taken, unless one was already taken today.
+// One new book a day, in level order. The next day moves on only if today's book was finished.
+function loadState() {
+  let s = null;
+  try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) { /* storage unavailable */ }
+  s = s || { from: books.findIndex(b => b.level === "A"), date: today(), done: false }; // new readers start at level A
+  if (s.date !== today()) { if (s.done) s.from++; s.date = today(); s.done = false; }
+  return s;
+}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* storage unavailable */ } };
+
+// Reading aloud and word meanings (same as the Français tab).
+const synth = window.speechSynthesis;
+let frVoice = null, slow = false;
+try { slow = localStorage.getItem("map-quiz-fr-slow") === "1"; } catch (e) { /* storage unavailable */ }
+function pickVoice() { const vs = synth.getVoices(); frVoice = vs.find(v => /^fr[-_]ca$/i.test(v.lang)) || vs.find(v => /^fr/i.test(v.lang)) || null; }
+if (synth) { pickVoice(); synth.onvoiceschanged = pickVoice; }
+function speak(t) {
+  if (!synth) return;
+  const u = new SpeechSynthesisUtterance(t.replace(/[«»]/g, "").replace(/\s+/g, " ").trim());
+  u.lang = frVoice ? frVoice.lang : "fr-FR"; if (frVoice) u.voice = frVoice;
+  u.rate = slow ? 0.65 : 0.9;
+  synth.speak(u);
+}
+let glossData = null;
+function showGloss(token) {
+  const box = document.getElementById("gloss");
+  const render = () => {
+    const parts = token.toLowerCase().replace(/[«»"“”.,;:!?()…]/g, "").split(/['’\-]+/).filter(Boolean);
+    const rows = parts.map(p => glossData[p] || glossData[p + "'"] ? [p, glossData[p] || glossData[p + "'"]] : null).filter(Boolean);
+    box.innerHTML = rows.length ? rows.map(([p, g]) => "<b>" + esc(p) + "</b> — " + esc(g)).join("<br>") : "<b>" + esc(token) + "</b> — no English meaning found";
+    box.style.display = "block";
+  };
+  if (glossData) return render();
+  fetch("data/fr-gloss.json").then(r => r.json()).then(d => { glossData = d; render(); }).catch(() => { glossData = {}; render(); });
+}
+document.addEventListener("click", e => {
+  const w = e.target.closest(".w");
+  if (w) { if (synth) { synth.cancel(); speak(w.textContent); } showGloss(w.textContent); }
+});
+const stopSpeech = () => { if (synth) synth.cancel(); };
+
+const cur = () => books[Math.min(state.from, books.length - 1)];
+const head = b => `<h1><span class="lv">${b.level}</span>${esc(b.title)}</h1>`;
+
 function home() {
-  const doneToday = Object.values(saved).some(s => s.date === today());
-  const next = (book.quizzes.find(z => !saved[z.id]) || {}).id;
-  const rows = book.quizzes.map(z => {
-    const s = saved[z.id], open = !!s || (z.id === next && !doneToday);
-    const sub = s ? "Best score " + s.score + " / " + s.total + " ✓" : open ? "20 questions: 4 words, 6 story, 10 life lessons" : z.id === next ? "Come back tomorrow" : "Locked";
-    return `<div class="qz${s ? " done" : ""}"><div><b>Quiz ${z.id} · ${esc(z.label)}</b><span>${sub}</span></div>${open ? `<button class="btn${s ? " ghost" : ""}" data-id="${z.id}">${s ? "Again" : "Start"}</button>` : ""}</div>`;
-  }).join("");
-  card.innerHTML = `<h1>${esc(book.title)}</h1><p class="meta">One new quiz a day. Read the chapters in your book, then take the quiz.</p>${rows}`;
-  card.querySelectorAll("button[data-id]").forEach(b => b.onclick = () => run(book.quizzes.find(z => z.id == b.dataset.id)));
+  const b = cur(), finished = state.from >= books.length;
+  if (finished) { card.innerHTML = `<h1>Graded reading</h1><p class="meta">You have read all the books. Great job! 🎉</p>`; return; }
+  const sameLevel = books.filter(x => x.level === b.level);
+  const n = sameLevel.indexOf(b) + 1;
+  const picker = state.done ? "" :
+    `<p class="meta">Start at level: <select id="lvl">${LEVELS.map(l => `<option${l === b.level ? " selected" : ""}>${l}</option>`).join("")}</select></p>`;
+  card.innerHTML = head(b) +
+    `<p class="meta">Level ${b.level} · book ${n} of ${sameLevel.length} · ${b.words} words</p>` +
+    (state.done ? `<p class="meta">Today's book is done ✓ Come back tomorrow for the next one.</p><button class="btn ghost" id="go">Practice again</button>`
+      : `<button class="btn" id="go">Start</button>`) + picker;
+  document.getElementById("go").onclick = () => start(b);
+  const sel = document.getElementById("lvl");
+  if (sel) sel.onchange = () => { state.from = books.findIndex(x => x.level === sel.value); save(); home(); };
 }
 
-function run(z) {
-  const qs = z.qs.map(q => {
-    const right = q.a[q.c], a = shuffle(q.a);
-    return { ...q, a, c: a.indexOf(right) };
-  });
-  let i = 0, score = 0;
+// Each book has an extra file (data/reading/b/<id>.json): { tr: [English for each line], vocab: [{fr, en}], qs: [{q, a, c, e}] }.
+const extraCache = {};
+const getExtra = b => extraCache[b.id] ? Promise.resolve(extraCache[b.id]) :
+  fetch(`data/reading/b/${b.id}.json`).then(r => r.ok ? r.json() : {}).catch(() => ({})).then(x => (extraCache[b.id] = x));
+const stop = () => { stopSpeech(); document.getElementById("gloss").style.display = "none"; };
+const norm = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/œ/g, "oe").replace(/æ/g, "ae").replace(/[’']/g, "'").replace(/\s+/g, " ").trim().toLowerCase();
+
+// Order: flashcards → spell the words → read the book and type its sentences → quiz. Missing parts are skipped.
+function start(b) { getExtra(b).then(x => cards(b, x)); }
+
+// Flashcards: French word (tap 🔊 to hear it), flip for the English; "Review again" cards come back at the end.
+function cards(b, x) {
+  const v = (x.vocab || []).slice();
+  if (!v.length) return spellWords(b, x);
+  const queue = v.slice();
   const show = () => {
-    const q = qs[i];
-    card.innerHTML = `<h1>Quiz ${z.id} · ${esc(z.label)}</h1><div class="progress"><span style="width:${i / qs.length * 100}%"></span></div>` +
-      `<p class="q"><span class="tag${q.k === "life" ? " life" : q.k === "word" ? " word" : ""}">${q.k === "life" ? "Life lesson" : q.k === "word" ? "Word power" : "Story"}</span>${esc(q.q)}</p>` +
-      q.a.map((t, n) => `<button class="opt" data-n="${n}">${esc(t)}</button>`).join("") + `<div id="fb"></div>`;
-    card.querySelectorAll(".opt").forEach(b => b.onclick = () => {
-      const n = +b.dataset.n, ok = n === q.c;
-      if (ok) score++;
-      card.querySelectorAll(".opt").forEach((o, k) => { o.disabled = true; if (k === q.c) o.classList.add("ok"); else if (k === n) o.classList.add("bad"); });
-      document.getElementById("fb").innerHTML = `<div class="why">${ok ? "Yes! " : "Not quite. "}${esc(q.e)}</div><button class="btn" id="next">${i + 1 < qs.length ? "Next" : "Finish"}</button>`;
-      document.getElementById("next").onclick = () => { i++; i < qs.length ? show() : finish(); };
-    });
-  };
-  const finish = () => {
-    const best = Math.max(score, saved[z.id]?.score || 0);
-    saved[z.id] = { score: best, total: qs.length, date: saved[z.id]?.date || today() }; // date = first time taken
-    try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) { /* storage unavailable */ }
-    parent.postMessage({ type: "book-result", quiz: z.id, correct: score, total: qs.length, name: "Reading" }, location.origin);
-    card.innerHTML = `<h1>Quiz ${z.id} done ✓</h1><p class="q">You got <b>${score} / ${qs.length}</b>.</p><button class="btn" id="back">All quizzes</button>`;
-    document.getElementById("back").onclick = home;
+    if (!queue.length) return spellWords(b, x);
+    const w = queue[0];
+    card.innerHTML = head(b) + `<p class="meta">Step 1 of 4 · Words to learn · ${v.length - queue.length + 1} / ${v.length}</p>` +
+      `<div class="fc" id="fc"><div class="fw">${esc(w.fr)}</div><div class="fe" id="fe" hidden>${esc(w.en)}</div><small id="fh" class="meta">Tap the card to see the English</small></div>` +
+      `<button class="btn ghost" id="say">🔊 Listen</button><div id="jg" hidden><button class="btn" id="know">I know it</button><button class="btn ghost" id="again">Review again</button></div>`;
+    document.getElementById("fc").onclick = () => { document.getElementById("fe").hidden = false; document.getElementById("fh").hidden = true; document.getElementById("jg").hidden = false; };
+    document.getElementById("say").onclick = () => { if (synth) { synth.cancel(); speak(w.fr); } };
+    if (synth) { synth.cancel(); speak(w.fr); }
+    document.getElementById("know").onclick = () => { stopSpeech(); queue.shift(); show(); };
+    document.getElementById("again").onclick = () => { stopSpeech(); queue.push(queue.shift()); show(); };
   };
   show();
 }
 
-fetch("data/reading/seventh.json").then(r => r.json()).then(d => { book = d; home(); });
+// Typing, like the Typing tab: the text is shown, read aloud and typed directly (no box). Only letters and spaces are typed;
+// punctuation, apostrophes and digits are filled in. The plain letter counts for an accented one (e for é, o for œ).
+const plain = c => c === "œ" || c === "Œ" ? "o" : c === "æ" || c === "Æ" ? "a" : c.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+const isTyped = c => /[\p{L} ]/u.test(c);
+let typing = null; // { text, i, spans, done }
+function typeItems(b, items, title, done) {
+  let n = 0;
+  const show = () => {
+    if (n >= items.length) { typing = null; return done(); }
+    const it = items[n], chars = [...it.fr.replace(/[  ]/g, " ")];
+    card.innerHTML = head(b) + `<div class="progress"><span style="width:${n / items.length * 100}%"></span></div>` +
+      `<p class="meta">${title} · ${n + 1} / ${items.length}${it.note ? " · " + it.note : ""}</p>` +
+      `<p class="tp${it.long ? " long" : ""}" id="tp">${chars.map(c => `<span>${esc(c)}</span>`).join("")}</p>` +
+      (it.en ? `<p class="tm">${esc(it.en)}</p>` : "") +
+      `<button class="btn ghost" id="say">🔊 Listen</button><input id="kb" type="text" aria-label="Typing" autocomplete="off" autocapitalize="off" spellcheck="false" />` +
+      `<p class="meta">Just type. Accents are optional; punctuation is filled in.</p>`;
+    const kb = document.getElementById("kb"), say = () => { if (synth) { synth.cancel(); speak(it.fr); } };
+    typing = { chars, i: 0, spans: [...document.querySelectorAll("#tp span")], done: () => { n++; show(); } };
+    mark(); say();
+    // Only touch devices focus the hidden box: on a computer a focused box lets a Chinese input method take over the keys.
+    const focusKb = () => matchMedia("(pointer: coarse)").matches ? kb.focus({ preventScroll: true }) : document.activeElement?.blur?.();
+    document.getElementById("say").onclick = () => { say(); focusKb(); };
+    document.getElementById("tp").onclick = focusKb;
+    // While a keyboard is composing (word suggestions, pinyin input) the box holds everything typed so far: only new letters are used.
+    let used = "";
+    kb.addEventListener("input", e => {
+      const keep = e.isComposing, v = keep || used ? kb.value.normalize("NFD").replace(/[̀-ͯ\s'’]/g, "") : kb.value;
+      const add = v.startsWith(used) ? v.slice(used.length) : "";
+      used = keep ? v : ""; if (!keep) kb.value = "";
+      for (const c of add) typeChar(c);
+    });
+    kb.addEventListener("compositionend", () => { used = ""; kb.value = ""; });
+    focusKb();
+  };
+  show();
+}
+// skip what is filled in for the child, then show where to type next
+function mark(bad) {
+  const t = typing;
+  while (t.i < t.chars.length && !isTyped(t.chars[t.i])) t.spans[t.i++].className = "ok";
+  t.spans.forEach((s, k) => { if (k >= t.i) s.className = k === t.i ? (bad ? "bad" : "cur") : ""; });
+}
+function typeChar(c) {
+  const t = typing; if (!t || t.i >= t.chars.length) return;
+  if (plain(c) !== plain(t.chars[t.i])) return mark(true);
+  t.spans[t.i++].className = "ok"; mark();
+  if (t.i >= t.chars.length) { typing = null; setTimeout(t.done, 450); }
+}
+document.addEventListener("keydown", e => {
+  if (!typing || e.ctrlKey || e.metaKey || e.altKey || e.key.length !== 1) return;
+  e.preventDefault(); typeChar(e.key);
+});
+
+// Every word of the book 3 times, in 3 rounds, never the same word twice in a row.
+function spellWords(b, x) {
+  const words = x.vocab || [];
+  if (!words.length) return article(b, x);
+  let q = words.slice();
+  for (let r = 1; r < 3; r++) { const next = shuffle(words); if (next.length > 1 && next[0] === q[q.length - 1]) next.push(next.shift()); q = q.concat(next); }
+  typeItems(b, q.map((w, k) => ({ fr: w.fr, en: w.en, note: "round " + (Math.floor(k / words.length) + 1) + " of 3" })), "Step 2 of 4 · Spell the words", () => article(b, x));
+}
+
+// The whole book first (tap a word to hear it, EN for a line's English), then type its sentences.
+function article(b, x) {
+  const lines = b.text.split("\n"), tr = x.tr && x.tr.length === lines.length ? x.tr : null;
+  const body = lines.map((l, n) => `<div class="ln"><p class="art">${words(l)}${tr ? ` <button class="en" data-n="${n}" aria-label="English">EN</button>` : ""}</p>${tr ? `<p class="tr" id="tr${n}" hidden>${esc(tr[n])}</p>` : ""}</div>`).join("");
+  card.innerHTML = head(b) + `<p class="meta">Step 3 of 4 · Read the book, then type its sentences</p><div class="artbox">${body}</div>` +
+    (synth ? `<button class="btn ghost" id="hear">🔊 Listen</button>` : "") +
+    (tr ? `<button class="btn ghost" id="allEn">🇬🇧 Show all English</button>` : "") +
+    `<button class="btn" id="fin">I've read it — start typing</button>`;
+  if (synth) document.getElementById("hear").onclick = () => { synth.cancel(); lines.forEach(speak); };
+  card.querySelectorAll(".en").forEach(e => e.onclick = () => { const t = document.getElementById("tr" + e.dataset.n); t.hidden = !t.hidden; });
+  const all = document.getElementById("allEn");
+  if (all) { let on = false; all.onclick = () => { on = !on; card.querySelectorAll(".tr").forEach(t => t.hidden = !on); }; }
+  document.getElementById("fin").onclick = () => { stop(); typeItems(b, sentences(lines, tr), "Step 3 of 4 · Type the sentences", () => quiz(b, x)); };
+}
+// Up to 12 sentences are all typed; a longer book gives its 8 shortest sentences of 4 words or more, in book order.
+// A sentence gets its English only when the line and its translation split into the same number of sentences.
+function sentences(lines, tr) {
+  const split = s => s.split(/(?<=[.!?…][»"”]?)\s+(?=[«"“—–-]?\s*\p{Lu})/u).map(t => t.trim()).filter(Boolean);
+  const all = [];
+  lines.forEach((l, n) => {
+    const fr = split(l), en = tr ? split(tr[n]) : [];
+    fr.forEach((s, k) => { if (/\p{L}/u.test(s)) all.push({ fr: s, en: en.length === fr.length ? en[k] : "", long: true }); });
+  });
+  if (all.length <= 12) return all;
+  const pick = new Set(all.filter(s => s.fr.split(/\s+/).length >= 4 && /[.!?…][»"”]?$/.test(s.fr)).sort((a, b) => a.fr.length - b.fr.length).slice(0, 8));
+  return all.filter(s => pick.has(s));
+}
+
+function quiz(b, x) {
+  if (!(x.qs || []).length) return finish(b, 0, 0);
+  const qs = x.qs.map(q => { const right = q.a[q.c], a = shuffle(q.a); return { ...q, a, c: a.indexOf(right) }; });
+  let i = 0, score = 0;
+  const show = () => {
+    const q = qs[i];
+    card.innerHTML = head(b) + `<div class="progress"><span style="width:${i / qs.length * 100}%"></span></div>` +
+      `<p class="meta">Step 4 of 4 · Quiz · ${i + 1} / ${qs.length}</p><p class="q">${esc(q.q)}</p>` + q.a.map((t, n) => `<button class="opt" data-n="${n}">${esc(t)}</button>`).join("") + `<div id="fb"></div>`;
+    card.querySelectorAll(".opt").forEach(o => o.onclick = () => {
+      const n = +o.dataset.n, ok = n === q.c;
+      if (ok) score++;
+      card.querySelectorAll(".opt").forEach((y, k) => { y.disabled = true; if (k === q.c) y.classList.add("ok"); else if (k === n) y.classList.add("bad"); });
+      document.getElementById("fb").innerHTML = `<div class="why">${ok ? "Yes! " : "Not quite. "}${esc(q.e || "")}</div><button class="btn" id="next">${i + 1 < qs.length ? "Next" : "Finish"}</button>`;
+      document.getElementById("next").onclick = () => { i++; i < qs.length ? show() : finish(b, score, qs.length); };
+    });
+  };
+  show();
+}
+
+function finish(b, score, total) {
+  if (!state.done) { state.done = true; save(); }
+  parent.postMessage({ type: "book-result", quiz: b.title, correct: score, total, name: "French" }, location.origin);
+  card.innerHTML = head(b) + `<p class="q">${total ? `Quiz: <b>${score} / ${total}</b>.` : "Book finished ✓"}</p><button class="btn" id="back">OK</button>`;
+  document.getElementById("back").onclick = home;
+}
+
+fetch("data/reading/raz.json").then(r => r.json())
+  .then(b => { books = b; state = loadState(); save(); home(); })
+  .catch(() => { card.textContent = "Could not load the books."; });
 </script>
 </body>
 </html>

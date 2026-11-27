@@ -69,7 +69,7 @@
 </div>
 <script>
 const PER_DAY = new URLSearchParams(location.search).get("cat") === "frlire" ? 1 : 10; // frlire: 1 full article (3 questions) a day
-const NAMES = { geo: "Geography", chem: "Chemistry", life: "Life Science", phys: "Physics & Space", fr: "Français", frlire: "Lecture" };
+const NAMES = { geo: "Geography", chem: "Chemistry", life: "Life Science", phys: "Physics & Space", fr: "Français", frlire: "Reading" };
 const NO_TYPING = ["life", "phys"]; // wrong answers here only show the explanation, never the type-it-out step
 const cat = new URLSearchParams(location.search).get("cat");
 const FR = cat === "fr" || cat === "frlire";
@@ -123,8 +123,8 @@ document.addEventListener("click", e => {
 });
 const KEY = "map-quiz-trivia-" + cat;
 const card = document.getElementById("card");
-if (cat === "frlire") document.querySelector(".credit").innerHTML = 'Textes tirés de <a href="https://fr.vikidia.org" target="_blank" rel="noopener">Vikidia</a>, l’encyclopédie des 8-13 ans (CC BY-SA 3.0); questions écrites avec Gemini et vérifiées. Chaque jour, un texte entier. Sens des mots : <a href="https://en.wiktionary.org" target="_blank" rel="noopener">Wiktionary</a> (CC BY-SA 4.0).';
-else if (FR) document.querySelector(".credit").innerHTML = 'Questions écrites avec Gemini et vérifiées; vocabulaire choisi parmi les mots les plus fréquents de <a href="https://github.com/hermitdave/FrequencyWords" target="_blank" rel="noopener">FrequencyWords</a> (CC BY-SA 4.0). Chaque jour, les 10 questions suivantes. Sens des mots : <a href="https://en.wiktionary.org" target="_blank" rel="noopener">Wiktionary</a> (CC BY-SA 4.0).';
+if (cat === "frlire") document.querySelector(".credit").innerHTML = 'Texts from <a href="https://fr.vikidia.org" target="_blank" rel="noopener">Vikidia</a>, the encyclopedia for ages 8-13 (CC BY-SA 3.0); questions written with Gemini and fact-checked. One full text a day. Word meanings: <a href="https://en.wiktionary.org" target="_blank" rel="noopener">Wiktionary</a> (CC BY-SA 4.0).';
+else if (FR) document.querySelector(".credit").innerHTML = 'Questions written with Gemini and fact-checked; vocabulary chosen from the most frequent words in <a href="https://github.com/hermitdave/FrequencyWords" target="_blank" rel="noopener">FrequencyWords</a> (CC BY-SA 4.0). Each day is the next 10 questions. Word meanings: <a href="https://en.wiktionary.org" target="_blank" rel="noopener">Wiktionary</a> (CC BY-SA 4.0).';
 const today = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; })();
 
 // state: { date, from, done } - done = score of today's set once finished.
@@ -145,10 +145,12 @@ const SRS_DAYS = [1, 2, 4];
 const MASTERED = 3;
 const WKEY = "map-quiz-wrong-" + cat;
 const dayPlus = n => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
-function loadWrong() { try { return JSON.parse(localStorage.getItem(WKEY)) || {}; } catch (e) { return {}; } }
+// French, Chemistry and Physics have no mistakes notebook: nothing is saved, listed or due.
+const NO_REVIEW = FR || cat === "chem" || cat === "phys";
+function loadWrong() { if (NO_REVIEW) return {}; try { return JSON.parse(localStorage.getItem(WKEY)) || {}; } catch (e) { return {}; } }
 function saveWrong(w) { try { localStorage.setItem(WKEY, JSON.stringify(w)); } catch (e) { /* storage unavailable */ } }
 function track(q, right) {
-  if (practiceRun) return;
+  if (practiceRun || NO_REVIEW) return;
   const w = loadWrong(), k = q.p ? q.p.slice(0, 40) + "|" + q.q : q.q;
   if (reviewRun) {
     const r = w[k];
@@ -164,7 +166,7 @@ let state, set, daily, bankTotal, i, correct, missed, practiceRun = false, revie
 const esc = t => String(t).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
 
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const CORRECT_WORDS = FR ? ["Oui! Bravo!", "Bien joué!", "Exact!", "Tu connais ça!", "Très bien!", "Parfait!"] : ["Yes! Got it.", "Right!", "Nice one.", "You know it.", "Correct!", "Exactly."];
+const CORRECT_WORDS = FR ? ["Yes! Bravo!", "Well done!", "Exactly!", "You know it!", "Very good!", "Perfect!"] : ["Yes! Got it.", "Right!", "Nice one.", "You know it.", "Correct!", "Exactly."];
 const say = t => { document.getElementById("status").textContent = t; };
 // One big celebration, only for a perfect round; fly/fade (no strobing), skipped for reduced motion.
 function celebrate(text) {
@@ -194,8 +196,8 @@ fetch(`data/trivia/${cat}.json`).then(r => r.json()).then(bank => {
 function showIntro(total) {
   const levels = [...new Set(set.map(q => q.d))].join(" / ");
   card.innerHTML = `<h1>${NAMES[cat]} · ${cat === "frlire" ? "le texte du jour" : "Daily " + set.length}</h1>` +
-    `<p class="meta">${cat === "frlire" ? "Texte " + (state.from + 1) + " sur " + total + " · lis, puis réponds à " + set.length + " questions · " + levels : "Questions " + (state.from + 1) + "–" + (state.from + set.length) + " of " + total + " · " + levels}</p>` +
-    (FR && dueCount() ? `<p class="meta">Révise d'abord tes erreurs, ensuite les 10 questions du jour.</p>` : `<button class="btn" id="start">Start</button>`) + reviewBlock();
+    `<p class="meta">${cat === "frlire" ? "Text " + (state.from + 1) + " of " + total + " · read, then answer " + set.length + " questions · " + levels : "Questions " + (state.from + 1) + "–" + (state.from + set.length) + " of " + total + " · " + levels}</p>` +
+    (FR && dueCount() ? `<p class="meta">Review your mistakes first, then today's 10 questions.</p>` : `<button class="btn" id="start">Start</button>`) + reviewBlock();
   const startBtn = document.getElementById("start");
   if (startBtn) startBtn.onclick = () => start(false);
   bindReview();
@@ -203,7 +205,7 @@ function showIntro(total) {
 // French: the mistakes due today come first; the daily 10 unlock once they are reviewed.
 const dueCount = () => Object.values(loadWrong()).filter(r => r.due <= today).length;
 function showDone() {
-  card.innerHTML = `<h1>${NAMES[cat]} · Done for today ✓</h1><p class="meta">Score ${state.done.correct} / ${state.done.total}. ${cat === "frlire" ? "Reviens demain pour un nouveau texte." : "Come back tomorrow for the next " + PER_DAY + "."}</p>` +
+  card.innerHTML = `<h1>${NAMES[cat]} · Done for today ✓</h1><p class="meta">Score ${state.done.correct} / ${state.done.total}. ${cat === "frlire" ? "Come back tomorrow for a new text." : "Come back tomorrow for the next " + PER_DAY + "."}</p>` +
     `<button class="btn" id="again">Practice again</button>` + reviewBlock();
   document.getElementById("again").onclick = () => start(true);
   bindReview();
@@ -233,33 +235,33 @@ function showReading() {
   const body = a.p.split("\n").map(l => /^[^.!?:«»]{2,40}$/.test(l) && l.split(" ").length < 7 ? `<h3 class="ah">${esc(l)}</h3>` : `<p class="art">${words(l)}</p>`).join("");
   card.innerHTML = `<h1>${esc(a.src)}</h1><div class="artbox">${body}</div>` +
     `<p class="credit" style="margin:0 0 .6rem"><a href="https://fr.vikidia.org/wiki/${encodeURIComponent(a.src.replace(/ /g, "_"))}" target="_blank" rel="noopener">Vikidia · ${esc(a.src)}</a> (CC BY-SA 3.0)</p>` +
-    (synth ? `<button class="btn" id="hearAll" style="margin-right:.5rem">🔊 Écouter</button>` : "") + `<button class="btn" id="readGo">J'ai lu — les questions</button>`;
+    (synth ? `<button class="btn" id="hearAll" style="margin-right:.5rem">🔊 Listen</button>` : "") + `<button class="btn" id="readGo">I've read it — questions</button>`;
   if (synth) document.getElementById("hearAll").onclick = () => { synth.cancel(); a.p.split("\n").forEach(speak); };
   document.getElementById("readGo").onclick = () => { stopSpeech(); show(); };
 }
 function show() {
   const q = set[i];
   card.innerHTML = `<div class="progress"><span style="width:${100 * i / set.length}%"></span></div>` +
-    `<p class="meta"><span class="tag">${q.d}</span>${i + 1} / ${set.length}</p>${q.full ? `<details class="pas"><summary>📖 Relire le texte</summary>${q.p.split("\n").map(l => `<p>${esc(l)}</p>`).join("")}</details>` : q.p ? `<p class="pas">${synth ? words(q.p) : esc(q.p)} <a class="src" href="https://fr.vikidia.org/wiki/${encodeURIComponent(q.src.replace(/ /g, "_"))}" target="_blank" rel="noopener">Vikidia · ${esc(q.src)}</a></p>` : ""}<p class="q">${synth ? `<span id="qt"${listenFirst ? " hidden" : ""}>${words(q.q)}</span><span id="qh" class="hint"${listenFirst ? "" : " hidden"}>🎧 Écoute bien la question…</span>` : esc(q.q)}</p>` +
+    `<p class="meta"><span class="tag">${q.d}</span>${i + 1} / ${set.length}</p>${q.full ? `<details class="pas"><summary>📖 Read the text again</summary>${q.p.split("\n").map(l => `<p>${esc(l)}</p>`).join("")}</details>` : q.p ? `<p class="pas">${synth ? words(q.p) : esc(q.p)} <a class="src" href="https://fr.vikidia.org/wiki/${encodeURIComponent(q.src.replace(/ /g, "_"))}" target="_blank" rel="noopener">Vikidia · ${esc(q.src)}</a></p>` : ""}<p class="q">${synth ? `<span id="qt"${listenFirst ? " hidden" : ""}>${words(q.q)}</span><span id="qh" class="hint"${listenFirst ? "" : " hidden"}>🎧 Listen carefully to the question…</span>` : esc(q.q)}</p>` +
     q.a.map((t, k) => `<button class="opt" data-k="${k}">${esc(t)}</button>`).join("") + `<div id="after"></div>`;
   card.querySelectorAll(".opt").forEach(b => b.onclick = () => answer(+b.dataset.k));
   if (synth) {
     const mk = (label, fn) => { const b = document.createElement("button"); b.className = "btn"; b.style.cssText = "margin:0 .5rem .6rem 0;padding:.3rem .8rem;font-size:.85rem"; b.textContent = label; b.onclick = fn; return b; };
-    const slowLabel = () => "🐢 Lent : " + (slow ? "oui" : "non");
+    const slowLabel = () => "🐢 Slow: " + (slow ? "on" : "off");
     const slowBtn = mk(slowLabel(), () => {
       slow = !slow; slowBtn.textContent = slowLabel();
       try { localStorage.setItem("map-quiz-fr-slow", slow ? "1" : ""); } catch (e) { /* storage unavailable */ }
       sayQuestion(q);
     });
-    const listenLabel = () => "👂 Écoute d'abord : " + (listenFirst ? "oui" : "non");
+    const listenLabel = () => "👂 Listen first: " + (listenFirst ? "on" : "off");
     const listenBtn = mk(listenLabel(), () => {
       listenFirst = !listenFirst; listenBtn.textContent = listenLabel();
       try { localStorage.setItem("map-quiz-fr-listen", listenFirst ? "1" : "0"); } catch (e) { /* storage unavailable */ }
       setText(!listenFirst);
     });
-    const reveal = mk("👁 Voir le texte", () => setText(true));
+    const reveal = mk("👁 Show the text", () => setText(true));
     reveal.id = "reveal"; reveal.hidden = !listenFirst;
-    card.querySelector(".q").after(mk("🔊 Écouter", () => sayQuestion(q)), reveal, slowBtn, listenBtn);
+    card.querySelector(".q").after(mk("🔊 Listen", () => sayQuestion(q)), reveal, slowBtn, listenBtn);
     sayQuestion(q);
   }
 }
@@ -300,8 +302,8 @@ function answer(k) {
     // First time wrong: just read the explanation (out loud, or with the listen button). Typing it is only for a miss in the mistakes review,
     // and never in the categories listed in NO_TYPING.
     const hear = () => { if (FR) { synth && (synth.cancel(), speak(q.e)); } else if (window.speechSynthesis) { const u = new SpeechSynthesisUtterance(q.e); u.lang = "en-US"; u.rate = 0.9; speechSynthesis.cancel(); speechSynthesis.speak(u); } };
-    after.innerHTML = `<div class="why">${head}${synth ? words(q.e) : esc(q.e)}<small style="display:block;margin-top:.4rem;color:var(--muted)">${FR ? "Lis-le à voix haute." : "Read it out loud."}</small></div>` +
-      `<button class="btn" id="hearE" style="margin-right:.5rem">🔊 ${FR ? "Écouter" : "Listen"}</button>` + nextBtn;
+    after.innerHTML = `<div class="why">${head}${synth ? words(q.e) : esc(q.e)}<small style="display:block;margin-top:.4rem;color:var(--muted)">${"Read it out loud."}</small></div>` +
+      `<button class="btn" id="hearE" style="margin-right:.5rem">🔊 Listen</button>` + nextBtn;
     document.getElementById("hearE").onclick = hear;
     document.getElementById("next").onclick = goNext;
     return;
