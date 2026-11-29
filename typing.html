@@ -312,8 +312,8 @@
     // (about 50 characters of text and about 8 words a part), and each part stays the same until it has been finished on 3 days.
     // Each day: study the words one card at a time; match each word with its
     // pinyin; type every word's pinyin 3 times while seeing it; type it once from memory (one peek per word; a peeked word comes back
-    // once). Level 4, the lesson text: type the pinyin of that day's sentences 3 times (3 rounds, in book order) with the characters
-    // and pinyin in view; then the test, dragging each pinyin under its character (8 characters at a time). The day's part is done when both levels are.
+    // once). Level 4, the lesson text: type the pinyin of that day's sentences once, in book order, with the characters and pinyin
+    // in view; then the test, dragging each pinyin under its character (8 characters at a time). The day's part is done when both levels are.
     // Tone marks are not typed; v or u for ü. Punctuation and digits are filled in.
     const PY_KEY='map-quiz-typing-textbook-2', PY_CHARS=50, PY_PER=8, PY_REPEAT=3;
     let lessons=[], pySet=[], pySents=[], pyQueue=[], pyPhase='study', pyI=0, pyPeeked=false, pyRetried=new Set(), pyPlain='', pyAt=0, pyExam=[];
@@ -347,8 +347,8 @@
     const pyEls={bar:()=>document.getElementById('pyBar'),next:()=>document.getElementById('pyNext'),peek:()=>document.getElementById('pyPeek'),out:()=>document.getElementById('pyPeekOut')};
     function pyStart(){
       const l=lessons[pyState.lesson]; if(!l){ targetEl.innerHTML=''; blanksEl.style.display='none'; stageEl.textContent=''; return; }
-      const t=dayPart(l,pyState.part); pySet=t.words; pyExam=t.sents; pySents=Array(ROUNDS).fill(t.sents).flat(); pyQueue=[]; pyRetried=new Set(); pyI=0; pyPhase=level===6?'text':'study';
-      goal=level===6?pySents.length+pyExam.length:pySet.length*(ROUNDS+2); // text: copies, test. words: match, copies, memory
+      const t=dayPart(l,pyState.part); pySet=t.words; pyExam=t.sents; pySents=t.sents; pyQueue=[]; pyRetried=new Set(); pyI=0; pyPhase=level===6?'text':'study';
+      goal=level===6?pyExam.length*2:pySet.length*(ROUNDS+2); // text: copy, test. words: match, copies, memory
       hintEl.textContent = pyState.done ? 'Today\'s part is done. Come back tomorrow for the next one (you can still practice this one).' : '';
       pyShow();
     }

@@ -9,6 +9,7 @@ local gateway at `http://127.0.0.1:8045/v1/chat/completions` with the model **`g
 - Go slowly: at most 2 requests in parallel and a few seconds between requests. The gateway has warned about requests sent too fast and then rate-limited every account for days.
 - The API key is not stored in this repo. Ask the user for it if it is needed; never write it into a file.
 - Do not write Python scripts to call Gemini; use `curl` or short Node scripts kept outside the repo.
+- One exception, chosen by the user on 2026-11-27: the remaining French graded-reader files (`data/reading/b/*.json`) are generated with `gemini-4-hydrogen-medium`, at the same slow pace. Everything else stays on `gemini-3.8-flash`.
 
 ## Quiz content rules (trivia, riddles, explanations)
 
