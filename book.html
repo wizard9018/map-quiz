@@ -28,10 +28,13 @@
     .art{margin:.3rem 0;line-height:1.7;font-size:1.15rem}
     .w{cursor:pointer;border-radius:4px}.w:hover{background:#dbeafe}
     .gloss{position:sticky;bottom:6px;margin:8px 2px 0;padding:8px 12px;border-radius:12px;background:#fff8dc;border:2px solid #ffc800;font-weight:700;font-size:.95rem;line-height:1.4;display:none}.gloss b{color:var(--green-d)}
-    select{font:inherit;padding:4px 8px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--text)}
     .ln{margin:0}.en{font:inherit;font-size:.65rem;font-weight:800;color:var(--blue);background:#ddf4ff;border:0;border-radius:8px;padding:1px 6px;cursor:pointer;vertical-align:middle}
     .tr{margin:0 0 .5rem;padding:4px 10px;border-left:3px solid #ffc800;background:#fff8dc;border-radius:6px;font-size:.95rem;line-height:1.5}
-    .fc{text-align:center;padding:28px 10px;margin:0 0 12px;border:2px solid var(--line);border-radius:16px;box-shadow:0 3px 0 var(--line);cursor:pointer;min-height:130px}
+    .fc{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px 10px;margin:0 0 12px;border:2px solid var(--line);border-radius:16px;box-shadow:0 3px 0 var(--line);cursor:pointer;min-height:180px;user-select:none}
+    .fc.back{background:#f7fbff;border-color:var(--blue)}.fc.flip{animation:flip .25s ease-out}@keyframes flip{from{transform:rotateY(90deg)}}.fc .meta{margin:12px 0 0}
+    .match{display:flex;justify-content:center;gap:24px;margin:4px 0 10px}.match>div{display:flex;flex-direction:column;gap:8px;flex:0 1 280px}
+    .match button{font:inherit;font-size:1.1rem;font-weight:800;min-height:52px;padding:6px 10px;color:var(--text);background:#fff;border:2px solid var(--line);border-radius:12px;cursor:pointer}
+    .match button.sel{background:#ddf4ff;border-color:var(--blue)}.match button.ok{background:#d7ffb8;border-color:var(--green);cursor:default}.match button.bad{background:#ffdfe0;border-color:var(--red)}
     .fw{font-size:2rem;font-weight:800}.fe{font-size:1.4rem;color:var(--green-d);margin-top:10px}
     .tp{font-size:2.4rem;font-weight:800;text-align:center;margin:8px 0;line-height:1.5}.tp.long{font-size:1.5rem}
     .tp span{border-radius:4px;white-space:pre-wrap}.tp .ok{color:#58a700;background:#d7ffb8}.tp .cur{background:#ddf4ff;box-shadow:0 3px 0 var(--blue)}.tp .bad{background:#ffdfe0;box-shadow:0 3px 0 var(--red)}
@@ -50,7 +53,6 @@
 <script>
 const KEY = "map-quiz-raz"; // { from: index of the current book, date, done }
 const card = document.getElementById("card");
-const LEVELS = ["aa","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z"];
 let books = [], state;
 
 const esc = s => String(s).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
@@ -107,15 +109,11 @@ function home() {
   if (finished) { card.innerHTML = `<h1>Graded reading</h1><p class="meta">You have read all the books. Great job! 🎉</p>`; return; }
   const sameLevel = books.filter(x => x.level === b.level);
   const n = sameLevel.indexOf(b) + 1;
-  const picker = state.done ? "" :
-    `<p class="meta">Start at level: <select id="lvl">${LEVELS.map(l => `<option${l === b.level ? " selected" : ""}>${l}</option>`).join("")}</select></p>`;
   card.innerHTML = head(b) +
     `<p class="meta">Level ${b.level} · book ${n} of ${sameLevel.length} · ${b.words} words</p>` +
     (state.done ? `<p class="meta">Today's book is done ✓ Come back tomorrow for the next one.</p><button class="btn ghost" id="go">Practice again</button>`
-      : `<button class="btn" id="go">Start</button>`) + picker;
+      : `<button class="btn" id="go">Start</button>`);
   document.getElementById("go").onclick = () => start(b);
-  const sel = document.getElementById("lvl");
-  if (sel) sel.onchange = () => { state.from = books.findIndex(x => x.level === sel.value); save(); home(); };
 }
 
 // Each book has an extra file (data/reading/b/<id>.json): { tr: [English for each line], vocab: [{fr, en}], qs: [{q, a, c, e}] }.
@@ -125,27 +123,61 @@ const getExtra = b => extraCache[b.id] ? Promise.resolve(extraCache[b.id]) :
 const stop = () => { stopSpeech(); document.getElementById("gloss").style.display = "none"; };
 const norm = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/œ/g, "oe").replace(/æ/g, "ae").replace(/[’']/g, "'").replace(/\s+/g, " ").trim().toLowerCase();
 
-// Order: flashcards → spell the words → read the book and type its sentences → quiz. Missing parts are skipped.
-function start(b) { getExtra(b).then(x => cards(b, x)); }
+// Order: flashcards → match the words → spell them → read the book and type its sentences → quiz. Missing parts are skipped.
+function start(b) { getExtra(b).then(x => withReview(b, x)).then(x => cards(b, x)); }
 
-// Flashcards: French word (tap 🔊 to hear it), flip for the English; "Review again" cards come back at the end.
+// Short books have only a few words: the day is topped up to 8 with words from the books just before, as review.
+const DAILY = 8;
+async function withReview(b, x) {
+  const key = w => norm(w.fr).replace(/^(le |la |les |l'|un |une |des )/, "");
+  const v = (x.vocab || []).slice(), seen = new Set(v.map(key));
+  for (let i = books.indexOf(b) - 1; i >= 0 && v.length < DAILY; i--)
+    for (const w of (await getExtra(books[i])).vocab || [])
+      if (v.length < DAILY && !seen.has(key(w))) { seen.add(key(w)); v.push(w); }
+  return { ...x, vocab: v };
+}
+
+// Flashcards: the French word, read aloud. Tapping the card flips it to the English and back; Next appears after the first flip.
 function cards(b, x) {
-  const v = (x.vocab || []).slice();
+  const v = x.vocab || [];
   if (!v.length) return spellWords(b, x);
-  const queue = v.slice();
+  let i = 0;
   const show = () => {
-    if (!queue.length) return spellWords(b, x);
-    const w = queue[0];
-    card.innerHTML = head(b) + `<p class="meta">Step 1 of 4 · Words to learn · ${v.length - queue.length + 1} / ${v.length}</p>` +
-      `<div class="fc" id="fc"><div class="fw">${esc(w.fr)}</div><div class="fe" id="fe" hidden>${esc(w.en)}</div><small id="fh" class="meta">Tap the card to see the English</small></div>` +
-      `<button class="btn ghost" id="say">🔊 Listen</button><div id="jg" hidden><button class="btn" id="know">I know it</button><button class="btn ghost" id="again">Review again</button></div>`;
-    document.getElementById("fc").onclick = () => { document.getElementById("fe").hidden = false; document.getElementById("fh").hidden = true; document.getElementById("jg").hidden = false; };
-    document.getElementById("say").onclick = () => { if (synth) { synth.cancel(); speak(w.fr); } };
-    if (synth) { synth.cancel(); speak(w.fr); }
-    document.getElementById("know").onclick = () => { stopSpeech(); queue.shift(); show(); };
-    document.getElementById("again").onclick = () => { stopSpeech(); queue.push(queue.shift()); show(); };
+    const w = v[i];
+    card.innerHTML = head(b) + `<p class="meta">Step 1 of 5 · Words to learn · ${i + 1} / ${v.length}</p>` +
+      `<div class="fc" id="fc"><div class="fw">${esc(w.fr)}</div><div class="fe" id="fe" hidden>${esc(w.en)}</div><small id="fh" class="meta">Tap the card to flip it</small></div>` +
+      `<button class="btn ghost" id="say">🔊 Listen</button><button class="btn" id="next" hidden>${i + 1 < v.length ? "Next" : "Match the words"}</button>`;
+    const fc = document.getElementById("fc"), next = document.getElementById("next"), say = () => { if (synth) { synth.cancel(); speak(w.fr); } };
+    fc.onclick = () => {
+      const back = fc.classList.toggle("back");
+      document.getElementById("fe").hidden = !back; document.getElementById("fh").hidden = back; next.hidden = false;
+      fc.classList.remove("flip"); void fc.offsetWidth; fc.classList.add("flip"); // restart the animation
+    };
+    document.getElementById("say").onclick = say;
+    next.onclick = () => { stopSpeech(); ++i < v.length ? show() : matchWords(b, x); };
+    say();
   };
   show();
+}
+
+// Matching: tap a French word and its English. A wrong pair turns red and has to be matched again.
+function matchWords(b, x) {
+  const v = x.vocab;
+  const column = side => shuffle(v).map(w => `<button data-side="${side}" data-i="${v.indexOf(w)}">${esc(w[side])}</button>`).join("");
+  card.innerHTML = head(b) + `<p class="meta">Step 2 of 5 · Match the words</p><div class="match" id="match"><div>${column("fr")}</div><div>${column("en")}</div></div>`;
+  const box = document.getElementById("match");
+  box.onclick = e => {
+    const t = e.target.closest("button");
+    if (!t || t.classList.contains("ok") || box.querySelector(".bad")) return;
+    const other = box.querySelector(".sel");
+    if (!other || other.dataset.side === t.dataset.side) { if (other) other.classList.remove("sel"); if (other !== t) t.classList.add("sel"); return; }
+    other.classList.remove("sel");
+    const pair = t.dataset.side === "fr" ? [t, other] : [other, t], [fr, en] = pair.map(y => v[+y.dataset.i]);
+    if (fr.en !== en.en) { pair.forEach(y => y.classList.add("bad")); setTimeout(() => pair.forEach(y => y.classList.remove("bad")), 700); return; }
+    pair.forEach(y => y.classList.add("ok"));
+    if (synth) { synth.cancel(); speak(fr.fr); }
+    if (box.querySelectorAll(".ok").length === v.length * 2) setTimeout(() => { if (box.isConnected) spellWords(b, x); }, 1200);
+  };
 }
 
 // Typing, like the Typing tab: the text is shown, read aloud and typed directly (no box). Only letters and spaces are typed;
@@ -207,14 +239,14 @@ function spellWords(b, x) {
   if (!words.length) return article(b, x);
   let q = words.slice();
   for (let r = 1; r < 3; r++) { const next = shuffle(words); if (next.length > 1 && next[0] === q[q.length - 1]) next.push(next.shift()); q = q.concat(next); }
-  typeItems(b, q.map((w, k) => ({ fr: w.fr, en: w.en, note: "round " + (Math.floor(k / words.length) + 1) + " of 3" })), "Step 2 of 4 · Spell the words", () => article(b, x));
+  typeItems(b, q.map((w, k) => ({ fr: w.fr, en: w.en, note: "round " + (Math.floor(k / words.length) + 1) + " of 3" })), "Step 3 of 5 · Spell the words", () => article(b, x));
 }
 
 // The whole book first (tap a word to hear it, EN for a line's English), then type its sentences.
 function article(b, x) {
   const lines = b.text.split("\n"), tr = x.tr && x.tr.length === lines.length ? x.tr : null;
   const body = lines.map((l, n) => `<div class="ln"><p class="art">${words(l)}${tr ? ` <button class="en" data-n="${n}" aria-label="English">EN</button>` : ""}</p>${tr ? `<p class="tr" id="tr${n}" hidden>${esc(tr[n])}</p>` : ""}</div>`).join("");
-  card.innerHTML = head(b) + `<p class="meta">Step 3 of 4 · Read the book, then type its sentences</p><div class="artbox">${body}</div>` +
+  card.innerHTML = head(b) + `<p class="meta">Step 4 of 5 · Read the book, then type its sentences</p><div class="artbox">${body}</div>` +
     (synth ? `<button class="btn ghost" id="hear">🔊 Listen</button>` : "") +
     (tr ? `<button class="btn ghost" id="allEn">🇬🇧 Show all English</button>` : "") +
     `<button class="btn" id="fin">I've read it — start typing</button>`;
@@ -222,7 +254,7 @@ function article(b, x) {
   card.querySelectorAll(".en").forEach(e => e.onclick = () => { const t = document.getElementById("tr" + e.dataset.n); t.hidden = !t.hidden; });
   const all = document.getElementById("allEn");
   if (all) { let on = false; all.onclick = () => { on = !on; card.querySelectorAll(".tr").forEach(t => t.hidden = !on); }; }
-  document.getElementById("fin").onclick = () => { stop(); typeItems(b, sentences(lines, tr), "Step 3 of 4 · Type the sentences", () => quiz(b, x)); };
+  document.getElementById("fin").onclick = () => { stop(); typeItems(b, sentences(lines, tr), "Step 4 of 5 · Type the sentences", () => quiz(b, x)); };
 }
 // Up to 12 sentences are all typed; a longer book gives its 8 shortest sentences of 4 words or more, in book order.
 // A sentence gets its English only when the line and its translation split into the same number of sentences.
@@ -245,7 +277,7 @@ function quiz(b, x) {
   const show = () => {
     const q = qs[i];
     card.innerHTML = head(b) + `<div class="progress"><span style="width:${i / qs.length * 100}%"></span></div>` +
-      `<p class="meta">Step 4 of 4 · Quiz · ${i + 1} / ${qs.length}</p><p class="q">${esc(q.q)}</p>` + q.a.map((t, n) => `<button class="opt" data-n="${n}">${esc(t)}</button>`).join("") + `<div id="fb"></div>`;
+      `<p class="meta">Step 5 of 5 · Quiz · ${i + 1} / ${qs.length}</p><p class="q">${esc(q.q)}</p>` + q.a.map((t, n) => `<button class="opt" data-n="${n}">${esc(t)}</button>`).join("") + `<div id="fb"></div>`;
     card.querySelectorAll(".opt").forEach(o => o.onclick = () => {
       const n = +o.dataset.n, ok = n === q.c;
       if (ok) score++;
